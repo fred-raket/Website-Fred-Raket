@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is Free Space safer than the Finder? - Fred Raket</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What Free Space checks when you copy a card, what the Finder does not do, and what no software can promise.">
+<meta property="og:title" content="Is Free Space safer than the Finder?">
+<meta property="og:description" content="What Free Space checks when you copy a card, what the Finder does not do, and what no software can promise.">
+<meta property="og:image" content="https://fredraket.be/images/free-space/delen-en.jpg">
+<meta property="og:url" content="https://fredraket.be/safe-copies.html">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://fredraket.be/safe-copies.html">
+<link rel="alternate" hreflang="en" href="https://fredraket.be/safe-copies.html">
+<link rel="alternate" hreflang="nl" href="https://fredraket.be/veilig-kopieren.html">
+<link rel="icon" href="images/free-space/icoon.png">
+<style>
+:root{color-scheme:dark;--bg:#161618;--paneel:#1c1c1f;--paneel2:#232326;--lijn:#2c2c30;--lijn2:#3a3a3e;--tekst:#ececee;--zacht:#a9a9b0;--cyaan:#2ecdd8;--op:#062a2e;--groen:#3ecf8e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tekst);font:17px/1.6 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.022em}
+h1{font-size:clamp(36px,5.4vw,64px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0;max-width:62ch;color:var(--zacht)}
+strong{color:var(--tekst)}
+:focus-visible{outline:2px solid var(--cyaan);outline-offset:3px}
+.band{padding:clamp(48px,7vw,104px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+
+.balk{position:sticky;top:0;z-index:5;background:var(--paneel);border-bottom:1px solid var(--lijn);padding:0 max(5vw,18px)}
+.balk .in{display:flex;align-items:center;gap:24px;white-space:nowrap;height:64px;font-size:15px}
+.balk a{text-decoration:none;color:var(--zacht)}
+.balk a:hover{color:var(--tekst)}
+.balk .merk{display:flex;align-items:center;gap:11px;margin-right:auto;color:var(--tekst);font-weight:650;font-size:17px}
+.balk .merk img{width:32px;flex:none;border-radius:8px}
+.balk .knop{min-height:40px;padding:0 16px;color:var(--op)}
+
+.knop{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:10px;background:var(--cyaan);color:var(--op);font-weight:600;text-decoration:none;border:1px solid var(--cyaan)}
+.knop:hover{background:#5fe0e8;color:var(--op)}
+.knop.licht{background:var(--paneel2);border-color:var(--lijn2);color:var(--tekst)}
+.knop.licht:hover{border-color:var(--cyaan)}
+.knop.licht.stuur{font:inherit;font-weight:600;cursor:pointer}
+.stuur[hidden]{display:none}
+.knoppen{display:flex;flex-wrap:wrap;gap:12px}
+
+.hero{padding-bottom:0;background:radial-gradient(900px 620px at 88% -8%,#14505f,transparent 70%),radial-gradient(760px 560px at 0 105%,#16305f,transparent 70%),var(--bg)}
+.verhaal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:start}
+.verhaal h1{font-size:clamp(40px,6.6vw,82px);line-height:1.02}
+.zeg p{font-size:19px;margin-bottom:16px;color:#c6c8cd}
+.zeg .eerst{color:var(--tekst);font-size:21px;line-height:1.5}
+.zeg .naam{font-size:16px;color:var(--zacht);margin-bottom:26px}
+.venster{margin-top:clamp(40px,6vw,76px);border:1px solid var(--lijn2);border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden;background:var(--paneel2);box-shadow:0 -10px 90px rgba(46,205,216,.16)}
+.venster i{display:flex;gap:8px;padding:13px 16px;border-bottom:1px solid #0c0c0d}
+.venster i::before,.venster i::after,.venster i b{content:"";width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.venster i b{background:#febc2e;order:1}.venster i::after{background:#28c840;order:2}
+.venster img{width:100%}
+
+.drie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vak{background:var(--paneel);border:1px solid var(--lijn);border-radius:14px;padding:clamp(22px,2.6vw,32px)}
+.drie h2{font-size:clamp(26px,2.8vw,34px);margin-bottom:12px}
+
+.donker{background:#101012;border-block:1px solid var(--lijn)}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,5vw,72px);align-items:center}
+.twee p{margin-top:18px}
+.twee img.scherm{border:1px solid var(--lijn2);border-radius:12px;width:100%}
+.twee.om{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.twee.om>div{order:1}
+.veilig{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:10px 16px;border-radius:10px;border:1px solid #236b4c;background:#14291f;color:#8be8bd;font-weight:600}
+.veilig::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--groen);flex:none}
+
+.inleiding{margin-top:18px;font-size:19px}
+#veilig .drie{margin-top:36px}
+#veilig h3{color:var(--cyaan);margin-bottom:8px}
+.bewijs{margin:16px 0 0;background:#101012;border:1px solid var(--lijn2);border-radius:14px;overflow:hidden;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.bewijs figcaption{padding:12px clamp(16px,2.6vw,32px);background:var(--paneel2);border-bottom:1px solid var(--lijn);color:var(--tekst)}
+.bewijs table{width:100%;border-collapse:collapse}
+.bewijs th,.bewijs td{text-align:left;padding:10px clamp(16px,2.6vw,32px);font-weight:400;overflow-wrap:anywhere}
+.bewijs th{color:var(--zacht)}
+.bewijs tbody tr{border-top:1px solid var(--lijn)}
+.bewijs td:last-child{color:var(--groen)}
+.noot{margin-top:20px}
+.meer{display:block;margin-top:24px;color:var(--cyaan);text-underline-offset:4px}
+.blok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.blok .breed{grid-column:span 2}
+.blok .vak{display:flex;flex-direction:column}
+.blok h3{font-size:22px;line-height:1.2}
+.blok .breed h3{font-size:clamp(24px,2.6vw,32px)}
+.blok p{margin:10px 0 24px}
+.blok .vak>div{margin-top:auto}
+.zoek{background:var(--bg);border:1px solid var(--lijn2);border-radius:12px;padding:14px}
+.zoek input{width:100%;height:48px;border-radius:9px;border:1px solid var(--lijn2);background:var(--paneel2);color:var(--tekst);padding:0 16px;font:inherit;font-size:18px;appearance:none;outline:0}
+.zoek input:focus{border-color:var(--cyaan)}
+.zoek ul{list-style:none;margin:8px 0 0;padding:0;height:240px;overflow:hidden}
+.zoek li{display:flex;align-items:center;gap:12px;height:48px;padding:0 6px;border-top:1px solid var(--lijn);font-size:16px}
+.zoek li:first-child{border-top:0}
+.zoek li>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zoek mark{background:none;color:var(--cyaan)}
+.zoek li b{font-weight:500;font-size:14px;white-space:nowrap;border:1px solid var(--lijn2);background:var(--paneel2);border-radius:7px;padding:3px 10px}
+.zoek li.leeg{color:var(--zacht)}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.boom,.sterren,.vol{font-size:15px;color:var(--zacht)}
+.boom span{display:block;padding:3px 0 3px 22px;border-left:1px solid var(--lijn2);margin-left:6px}
+.boom span:first-child{padding-left:0;border:0;margin:0;color:var(--tekst);font-weight:600}
+.boom .c{padding-left:46px;color:var(--cyaan)}
+.sterren span{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;opacity:.55}
+.sterren .ja{background:var(--paneel2);color:var(--tekst);opacity:1}
+.sterren b{color:#f4c542;letter-spacing:2px}
+.vol span{display:flex;flex-wrap:wrap;justify-content:space-between;padding:9px 0;color:var(--tekst)}
+.vol b{font-weight:400;color:var(--zacht)}
+.vol i{flex:0 0 100%;height:5px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--k,var(--cyaan)) var(--v),var(--lijn2) 0)}
+.vol .rood{--k:#ff6b5e}
+.ook{list-style:none;margin:28px 0 0;padding:0;columns:2;column-gap:48px}
+.ook li{break-inside:avoid;padding:9px 0 9px 28px;position:relative}
+.ook li::before{content:"";position:absolute;left:4px;top:17px;width:11px;height:6px;border:solid var(--cyaan);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+
+
+.kleur p{margin-top:14px;font-size:19px}
+.kleuren{position:relative;aspect-ratio:1120/700;margin-top:36px;border:1px solid var(--lijn2);border-radius:14px;overflow:hidden;background:var(--paneel)}
+.kleuren iframe{position:absolute;left:0;top:0;width:1120px;height:700px;border:0;transform-origin:0 0}
+.eigen{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px;font-size:15px;color:var(--zacht)}
+.eigen div{display:flex;align-items:center;gap:12px}
+.eigen span{display:flex;align-items:center;height:40px;border:1px solid var(--lijn2);border-radius:9px;background:var(--paneel)}
+.eigen span:focus-within{border-color:var(--cyaan)}
+.eigen i{position:relative;width:20px;height:20px;margin-left:10px;border-radius:5px;border:1px dashed #6b6b72;overflow:hidden}
+.eigen i.vol{border-style:solid;border-color:var(--lijn2)}
+.eigen input{border:0;background:none;color:var(--tekst)}
+.eigen input[type=color]{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer}
+.eigen input[type=text]{width:104px;height:38px;padding:0 10px;font:16px ui-monospace,Menlo,monospace;outline:0}
+.eigen input::placeholder{color:#7c7c84}
+
+#team .twee{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin-top:36px}
+#team .aan{background:#12363b;border-color:var(--cyaan)}
+#team .aan p{color:#b9cfd2}
+#team .vak>svg{color:var(--cyaan);display:block;margin-bottom:14px}
+#team h3{font-size:22px}
+#team .vak p{margin-top:10px}
+.samen{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.samen>div:first-child{padding-right:clamp(0px,2vw,28px)}
+.cat{background:var(--bg);border:1px solid var(--lijn2);border-radius:12px;padding:16px 18px;font-size:15px}
+.cat b{display:block;margin-bottom:8px}
+.cat span{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--zacht)}
+.cat span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cyaan);flex:none}
+.twee.gelijk{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+
+#vragen{border-top:1px solid var(--lijn)}
+.vraag{margin-top:32px}
+details{background:var(--paneel);border:1px solid var(--lijn);border-radius:12px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:18px;padding:16px 52px 16px 20px;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:20px;top:10px;font-size:26px;line-height:1.4;font-weight:400;color:var(--cyaan)}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 20px 20px}
+
+.slot{background:radial-gradient(800px 520px at 100% 110%,#14505f,transparent 70%),#101012;border-top:1px solid var(--lijn)}
+.slot .twee{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot p{margin:14px 0 26px}
+.slot .fred{display:flex;gap:22px;align-items:center}
+.slot .fred img{width:120px;flex:none}
+.slot .fred p{margin:0}
+.slot .garantie{grid-column:1/-1;order:3;font-size:14px;max-width:none}
+footer{padding:24px max(5vw,18px);font-size:14px;color:var(--zacht);border-top:1px solid var(--lijn)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
+
+@media(max-width:860px){
+ .verhaal,.drie,.blok,.twee,#team .twee,.twee.gelijk,.samen,.slot .twee{grid-template-columns:minmax(0,1fr)}
+ #catalogus .scherm{aspect-ratio:1;object-fit:cover;object-position:100% 0}
+ .twee.om{grid-template-columns:minmax(0,1fr)}
+ .twee.om>div{order:0}
+ .bewijs{font-size:13px}
+ .bewijs th,.bewijs td{padding:9px 14px}
+ .blok .breed{grid-column:auto}
+ .zoek{padding:10px}
+ .zoek li{font-size:14px;gap:8px;padding:0 2px}
+ .zoek li b{font-size:12px;padding:3px 7px}
+ .ook{columns:1}
+ .eigen label{width:92px}
+ .balk a:not(.merk):not(.knop):not(.taal){display:none}
+ .balk .in{gap:14px}
+ .balk .taal{padding:10px 0;font-size:14px}
+ .venster{margin-right:max(-5vw,-18px);border-right:0;border-radius:14px 0 0 0}
+ .venster img{width:820px;max-width:none}
+}
+@media(max-width:370px){.balk .in{gap:9px}.balk .merk{font-size:15px;gap:8px}.balk .merk img{width:28px;height:28px}.balk .taal{font-size:13px}.balk .knop{padding:0 11px;font-size:14px}}
+@media(min-width:861px) and (max-width:1040px){.balk a[href="#vragen"],.balk a[href="#team"]{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.uitleg .in{max-width:860px}
+.uitleg h1{font-size:clamp(34px,5vw,56px)}
+.uitleg h2{font-size:clamp(24px,3vw,32px)}
+.uitleg p{margin-top:16px}
+.uitleg ul{margin:16px 0 0;padding-left:20px;color:var(--zacht);max-width:62ch}
+.uitleg li+li{margin-top:10px}
+.uitleg blockquote{margin:28px 0 0;padding:4px 0 4px 22px;border-left:3px solid var(--cyaan);font-size:20px;line-height:1.45}
+.uitleg blockquote footer{padding:0;border:0;margin-top:8px;font-size:15px}
+.verg{width:100%;border-collapse:collapse;margin-top:28px;font-size:16px;line-height:1.4}
+.verg th,.verg td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--lijn2);vertical-align:top}
+.verg thead th{color:var(--zacht);font-weight:500;white-space:nowrap}
+.verg tbody th{font-weight:400}
+.verg td{width:19%;color:var(--zacht)}
+.verg td.ja{color:var(--groen);font-weight:600}
+</style>
+</head>
+<body class="uitleg">
+<div class="balk"><div class="in">
+  <a class="merk" href="free-space-en.html"><img src="images/free-space/icoon.png" alt="" width="32" height="32">Free Space</a>
+  <a class="taal" href="veilig-kopieren.html" lang="nl" hreflang="nl" onclick="try{localStorage.setItem('fs-taal','nl')}catch(e){}">Nederlands</a>
+  <a class="knop" href="free-space-en.html#download">Download</a>
+</div></div>
+<main>
+<section class="band"><div class="in">
+  <h1>Is Free Space safer than the Finder?</h1>
+  <p class="inleiding">For copying your cards: yes. The Finder copies. Free Space copies, then reads the copy back and compares it with the original.</p>
+</div></section>
+<section class="band donker"><div class="in">
+  <h2>What is the difference?</h2>
+  <p>The Finder is not a bad app. Most copies are fine, and if the Finder notices an error, it tells you. But if something quietly goes wrong along the way, because of a bad cable, a card reader or a failing drive, you won't see it. You only find out when you open the file, and by then your card may already be empty.</p>
+  <table class="verg"><thead><tr><th scope="col">When copying</th><th scope="col">Finder</th><th scope="col">Free Space</th></tr></thead><tbody><tr><th scope="row">Reports an error during the copy</th><td class=ja>Yes</td><td class="ja">Yes</td></tr><tr><th scope="row">Reads the copy back and compares it with the original</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Keeps a checksum for every file</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Creates an MHL file as proof</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Shows whether a card is already on another drive</th><td>No</td><td class="ja">Yes</td></tr></tbody></table>
+</div></section>
+<section class="band"><div class="in">
+  <h2>Don't just take my word for it</h2>
+  <p>ARRI makes cameras for feature films. They advise against copying original camera footage with just the Finder or Windows Explorer, and ask for at least this:</p>
+  <blockquote lang="en">"Your minimum standard should be checksum-verified data backups."<footer><a href="https://www.arri.com/en/learn-help/learn-help-camera-system/pre-postproduction/data-transfer">ARRI, Data Transfer and File Handling</a></footer></blockquote>
+</div></section>
+<section class="band donker"><div class="in">
+  <h2>What exactly Free Space does</h2>
+  <ul><li>It reads every file and calculates a checksum (xxHash64), a kind of fingerprint of the file.</li><li>It then reads the copy back from the drive, and the original a second time. The fingerprints have to match.</li><li>If a file with the same name already exists, it is never overwritten.</li><li>When you move files to another drive, the originals only go to the trash once the copy is correct.</li><li>Free Space never erases or formats a card.</li></ul>
+  <p>Verified copying is only available in the Mac app for now. It is done by <a href="https://github.com/joennespreuwers/wrangle">Wrangle</a> by Joenne Spreuwers. Everything is open source, so you can check all of this yourself.</p>
+</div></section>
+<section class="band"><div class="in">
+  <h2>What no software can do</h2>
+  <ul><li>Repair a file that was already damaged on your card. The copy will be damaged in exactly the same way.</li><li>Keep a drive from failing later. That is why Free Space shows what exists in only one place.</li></ul>
+  <p>That is why you remain responsible for your own files, and Fred Raket is not liable for loss of data.</p>
+  <p><a class="knop" href="free-space-en.html">Back to Free Space</a></p>
+</div></section>
+</main>
+<footer><div class="in"><span>&copy; Fred Raket</span><a href="index.html">fredraket.be</a><a href="https://github.com/fred-raket/free-space">Source code on GitHub</a></div></footer>
+</body>
+</html>
