@@ -202,10 +202,16 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 .uitleg blockquote footer{padding:0;border:0;margin-top:8px;font-size:15px}
 .verg{width:100%;border-collapse:collapse;margin-top:28px;font-size:16px;line-height:1.4}
 .verg th,.verg td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--lijn2);vertical-align:top}
-.verg thead th{color:var(--zacht);font-weight:500;white-space:nowrap}
-.verg tbody th{font-weight:400}
-.verg td{width:19%;color:var(--zacht)}
-.verg td.ja{color:var(--groen);font-weight:600}
+.verg thead th{color:var(--zacht);font-weight:500;vertical-align:bottom}
+.verg thead th+th{color:var(--tekst);font-weight:600;text-align:center;white-space:nowrap}
+.verg thead img{display:block;width:48px;height:48px;margin:0 auto 10px}
+.verg tbody th{font-weight:400;vertical-align:middle}
+.verg td{width:19%;text-align:center;vertical-align:middle}
+.verg th+th,.verg td{padding-left:8px;padding-right:8px}
+.verg td svg{display:block;width:26px;height:26px;margin:auto;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.verg .ja circle{fill:#14402c}
+.verg .ja path{stroke:var(--groen)}
+.verg .nee path{stroke:#77777f}
 </style>
 </head>
 <body class="uitleg">
@@ -222,7 +228,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band donker"><div class="in">
   <h2>Wat is het verschil?</h2>
   <p>De Finder is geen slecht programma. Meestal gaat een kopie gewoon goed, en merkt de Finder een fout, dan krijg je een melding. Maar loopt er onderweg stilletjes iets mis, door een slechte kabel, een kaartlezer of een schijf die het begeeft, dan zie je dat niet. Je ontdekt het pas als je het bestand opent, en dan is je kaart misschien al leeg.</p>
-  <table class="verg"><thead><tr><th scope="col">Bij het kopiëren</th><th scope="col">Finder</th><th scope="col">Free Space</th></tr></thead><tbody><tr><th scope="row">Meldt een fout tijdens het kopiëren</th><td class=ja>Ja</td><td class="ja">Ja</td></tr><tr><th scope="row">Leest de kopie opnieuw en vergelijkt ze met het origineel</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Bewaart een controlegetal per bestand</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Maakt een MHL-bestand als bewijs</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Toont of een kaart al op een andere schijf staat</th><td>Nee</td><td class="ja">Ja</td></tr></tbody></table>
+  <table class="verg"><thead><tr><th scope="col">Bij het kopiëren</th><th scope="col"><img src="images/free-space/finder.svg" alt="" width="48" height="48">Finder</th><th scope="col"><img src="images/free-space/icoon.png" alt="" width="48" height="48">Free Space</th></tr></thead><tbody><tr><th scope="row">Meldt een fout tijdens het kopiëren</th><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Leest de kopie opnieuw en vergelijkt ze met het origineel</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="Nee"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Bewaart een controlegetal per bestand</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="Nee"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Maakt een MHL-bestand als bewijs</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="Nee"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Toont of een kaart al op een andere schijf staat</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="Nee"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Ja"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr></tbody></table>
 </div></section>
 <section class="band"><div class="in">
   <h2>Wat ARRI aanraadt</h2>
@@ -235,12 +241,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <p>Kopiëren met controle zit voorlopig alleen in de Mac-app. Het gebeurt met <a href="https://github.com/joennespreuwers/wrangle">Wrangle</a> van Joenne Spreuwers. Alles is open source, dus je kan zelf nakijken of dit klopt.</p>
 </div></section>
 <section class="band"><div class="in">
+  <h2>Geen controlebestanden overal op je schijf</h2>
+  <p>Wil je geen extra bestanden tussen je beelden? Dat hoeft ook niet. Free Space bewaart de controlegetallen op de achtergrond, in je catalogus. Heb je later een bewijs nodig, bijvoorbeeld voor een klant, dan maak je het MHL-bestand alsnog met één klik.</p>
+  <p>Heb je er liever bij elke kopie een, dan zet je dat aan in het menu. Alleen als je een hele kaart kopieert, komt er altijd een mapje "ascmhl" bij.</p>
+</div></section>
+<section class="band donker"><div class="in">
   <h2>Wat geen enkel programma kan</h2>
   <ul><li>Een bestand herstellen dat al beschadigd op je kaart stond. De kopie is dan exact even beschadigd.</li><li>Voorkomen dat een schijf later stukgaat. Daarom toont Free Space wat nog maar op één plek gebackupt staat.</li></ul>
   <p>Daarom blijf je zelf verantwoordelijk voor je bestanden, en is Fred Raket niet aansprakelijk voor verlies van data.</p>
   <p><a class="knop" href="free-space.html">Terug naar Free Space</a></p>
 </div></section>
 </main>
-<footer><div class="in"><span>&copy; Fred Raket</span><a href="index.html">fredraket.be</a><a href="https://github.com/fred-raket/free-space">Broncode op GitHub</a></div></footer>
+<footer><div class="in"><span>&copy; Fred Raket</span><a href="index.html">fredraket.be</a><a href="https://github.com/fred-raket/free-space">Broncode op GitHub</a><a href="https://github.com/vinceliuice/WhiteSur-icon-theme">Finder-icoon: WhiteSur (GPL-3.0)</a></div></footer>
 </body>
 </html>

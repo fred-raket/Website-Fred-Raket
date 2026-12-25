@@ -202,10 +202,16 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 .uitleg blockquote footer{padding:0;border:0;margin-top:8px;font-size:15px}
 .verg{width:100%;border-collapse:collapse;margin-top:28px;font-size:16px;line-height:1.4}
 .verg th,.verg td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--lijn2);vertical-align:top}
-.verg thead th{color:var(--zacht);font-weight:500;white-space:nowrap}
-.verg tbody th{font-weight:400}
-.verg td{width:19%;color:var(--zacht)}
-.verg td.ja{color:var(--groen);font-weight:600}
+.verg thead th{color:var(--zacht);font-weight:500;vertical-align:bottom}
+.verg thead th+th{color:var(--tekst);font-weight:600;text-align:center;white-space:nowrap}
+.verg thead img{display:block;width:48px;height:48px;margin:0 auto 10px}
+.verg tbody th{font-weight:400;vertical-align:middle}
+.verg td{width:19%;text-align:center;vertical-align:middle}
+.verg th+th,.verg td{padding-left:8px;padding-right:8px}
+.verg td svg{display:block;width:26px;height:26px;margin:auto;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.verg .ja circle{fill:#14402c}
+.verg .ja path{stroke:var(--groen)}
+.verg .nee path{stroke:#77777f}
 </style>
 </head>
 <body class="uitleg">
@@ -222,7 +228,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band donker"><div class="in">
   <h2>What is the difference?</h2>
   <p>The Finder is not a bad app. Most copies are fine, and if the Finder notices an error, it tells you. But if something quietly goes wrong along the way, because of a bad cable, a card reader or a failing drive, you won't see it. You only find out when you open the file, and by then your card may already be empty.</p>
-  <table class="verg"><thead><tr><th scope="col">When copying</th><th scope="col">Finder</th><th scope="col">Free Space</th></tr></thead><tbody><tr><th scope="row">Reports an error during the copy</th><td class=ja>Yes</td><td class="ja">Yes</td></tr><tr><th scope="row">Reads the copy back and compares it with the original</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Keeps a checksum for every file</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Creates an MHL file as proof</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Shows whether a card is already on another drive</th><td>No</td><td class="ja">Yes</td></tr></tbody></table>
+  <table class="verg"><thead><tr><th scope="col">When copying</th><th scope="col"><img src="images/free-space/finder.svg" alt="" width="48" height="48">Finder</th><th scope="col"><img src="images/free-space/icoon.png" alt="" width="48" height="48">Free Space</th></tr></thead><tbody><tr><th scope="row">Reports an error during the copy</th><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Reads the copy back and compares it with the original</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="No"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Keeps a checksum for every file</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="No"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Creates an MHL file as proof</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="No"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr><tr><th scope="row">Shows whether a card is already on another drive</th><td class="nee"><svg viewBox="0 0 24 24" role="img" aria-label="No"><path d="m8 8 8 8m0-8-8 8"/></svg></td><td class="ja"><svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.4 3.4L17 9"/></svg></td></tr></tbody></table>
 </div></section>
 <section class="band"><div class="in">
   <h2>What ARRI recommends</h2>
@@ -235,12 +241,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <p>Verified copying is only available in the Mac app for now. It is done by <a href="https://github.com/joennespreuwers/wrangle">Wrangle</a> by Joenne Spreuwers. Everything is open source, so you can check all of this yourself.</p>
 </div></section>
 <section class="band"><div class="in">
+  <h2>No check files all over your drive</h2>
+  <p>Don't want extra files between your footage? You don't need them. Free Space keeps the checksums in the background, in your catalogue. If you need proof later, for a client for example, you can still create the MHL file with one click.</p>
+  <p>If you prefer one with every copy, just turn it on in the menu. Only when you copy a whole card is a small "ascmhl" folder always added.</p>
+</div></section>
+<section class="band donker"><div class="in">
   <h2>What no software can do</h2>
   <ul><li>Repair a file that was already damaged on your card. The copy will be damaged in exactly the same way.</li><li>Keep a drive from failing later. That is why Free Space shows what is backed up in only one place.</li></ul>
   <p>That is why you remain responsible for your own files, and Fred Raket is not liable for loss of data.</p>
   <p><a class="knop" href="free-space-en.html">Back to Free Space</a></p>
 </div></section>
 </main>
-<footer><div class="in"><span>&copy; Fred Raket</span><a href="index.html">fredraket.be</a><a href="https://github.com/fred-raket/free-space">Source code on GitHub</a></div></footer>
+<footer><div class="in"><span>&copy; Fred Raket</span><a href="index.html">fredraket.be</a><a href="https://github.com/fred-raket/free-space">Source code on GitHub</a><a href="https://github.com/vinceliuice/WhiteSur-icon-theme">Finder icon: WhiteSur (GPL-3.0)</a></div></footer>
 </body>
 </html>
