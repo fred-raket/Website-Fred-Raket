@@ -47,6 +47,9 @@ strong{color:var(--tekst)}
 .knop.licht:hover{border-color:var(--cyaan)}
 .knop.licht.stuur{font:inherit;font-weight:600;cursor:pointer}
 .stuur[hidden]{display:none}
+.steun{grid-column:1/-1;border-top:1px solid var(--lijn);padding-top:clamp(28px,4vw,44px)}
+.steun h3{font-size:22px}
+.steun p{max-width:640px;margin:10px 0 20px}
 .knoppen{display:flex;flex-wrap:wrap;gap:12px}
 
 .hero{padding-bottom:0;background:radial-gradient(900px 620px at 88% -8%,#14505f,transparent 70%),radial-gradient(760px 560px at 0 105%,#16305f,transparent 70%),var(--bg)}
@@ -350,7 +353,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <p>You only set it up once. Every new project then gets your folders by itself, and in a team everyone works with the same layout.</p>
   <h3 class="kl">In your own colours too</h3>
   <p>Choose your own colour, background and text colour, for example those of your company.</p>
-  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=4" title="Example of Free Space in the chosen colours" tabindex="-1"></iframe></div>
+  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=5" title="Example of Free Space in the chosen colours" tabindex="-1"></iframe></div>
   <div class="eigen">
     <div><label for="kleur">Your colour</label><span><i><input type="color" value="#2ecdd8" aria-label="Choose your colour"></i><input type="text" id="kleur" placeholder="colour code" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
     <div><label for="grond">Background</label><span><i><input type="color" value="#161618" aria-label="Choose a background"></i><input type="text" id="grond" placeholder="colour code" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
@@ -374,6 +377,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band donker" id="gratis"><div class="in twee gelijk">
   <div><h2>Free</h2><p>No subscription and no trial period.</p></div>
   <div><h2>Open source</h2><p>The <a href="https://github.com/fred-raket/free-space">code is public</a>. Anyone can check what the app does, change it and contribute.</p></div>
+  <div class="steun"><h3>Support Free Space</h3><p>Free Space stays free, because not every handy app has to be a subscription. Do you use it a lot? A donation helps pay for new features and updates.</p>
+  <a class="knop licht" href="https://github.com/sponsors/fred-raket?frequency=one-time">Donate through GitHub</a></div>
 </div></section>
 
 <section class="band slot" id="download"><div class="in twee">

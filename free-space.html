@@ -55,6 +55,9 @@ strong{color:var(--tekst)}
 .knop.licht:hover{border-color:var(--cyaan)}
 .knop.licht.stuur{font:inherit;font-weight:600;cursor:pointer}
 .stuur[hidden]{display:none}
+.steun{grid-column:1/-1;border-top:1px solid var(--lijn);padding-top:clamp(28px,4vw,44px)}
+.steun h3{font-size:22px}
+.steun p{max-width:640px;margin:10px 0 20px}
 .knoppen{display:flex;flex-wrap:wrap;gap:12px}
 
 .hero{padding-bottom:0;background:radial-gradient(900px 620px at 88% -8%,#14505f,transparent 70%),radial-gradient(760px 560px at 0 105%,#16305f,transparent 70%),var(--bg)}
@@ -358,7 +361,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <p>Eén keer instellen is genoeg. Elk nieuw project krijgt daarna vanzelf jouw mappen, en in een team werkt iedereen met dezelfde indeling.</p>
   <h3 class="kl">Ook in je eigen kleuren</h3>
   <p>Kies je eigen kleur, achtergrond en letterkleur, bijvoorbeeld die van je bedrijf.</p>
-  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=4" title="Voorbeeld van Free Space in de gekozen kleuren" tabindex="-1"></iframe></div>
+  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=5" title="Voorbeeld van Free Space in de gekozen kleuren" tabindex="-1"></iframe></div>
   <div class="eigen">
     <div><label for="kleur">Jouw kleur</label><span><i><input type="color" value="#2ecdd8" aria-label="Jouw kleur kiezen"></i><input type="text" id="kleur" placeholder="kleurcode" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
     <div><label for="grond">Achtergrond</label><span><i><input type="color" value="#161618" aria-label="Achtergrond kiezen"></i><input type="text" id="grond" placeholder="kleurcode" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
@@ -381,6 +384,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band donker" id="gratis"><div class="in twee gelijk">
   <div><h2>Gratis</h2><p>Geen abonnement en geen proefperiode.</p></div>
   <div><h2>Open source</h2><p>De <a href="https://github.com/fred-raket/free-space">code staat openbaar</a>. Iedereen mag nakijken wat het programma doet, het aanpassen en eraan meewerken.</p></div>
+  <div class="steun"><h3>Steun Free Space</h3><p>Free Space blijft gratis, want niet elk handig programma moet een abonnement zijn. Gebruik je het veel? Met een gift help je mee aan nieuwe functies en updates.</p>
+  <a class="knop licht" href="https://github.com/sponsors/fred-raket?frequency=one-time">Doneren via GitHub</a></div>
 </div></section>
 
 <section class="band slot" id="download"><div class="in twee">
