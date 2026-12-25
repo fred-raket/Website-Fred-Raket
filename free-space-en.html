@@ -7,7 +7,7 @@
 <meta name="description" content="Know which drive your project is on, even when it is sitting on a shelf. A free catalogue of drives, cards and projects, made by a filmmaker.">
 <meta property="og:title" content="Free Space: know which drive your project is on">
 <meta property="og:description" content="A free catalogue of drives, cards and projects. For filmmakers and photographers, on your own or with a team.">
-<meta property="og:image" content="https://fredraket.be/images/free-space/delen-en.jpg">
+<meta property="og:image" content="https://fredraket.be/images/free-space/delen-en.jpg?v=3">
 <meta property="og:url" content="https://fredraket.be/free-space-en.html">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -85,6 +85,10 @@ strong{color:var(--tekst)}
 .bewijs tbody tr{border-top:1px solid var(--lijn)}
 .bewijs td:last-child{color:var(--groen)}
 .noot{margin-top:20px}
+.arri{border-left:3px solid var(--cyaan);padding-left:clamp(20px,2.6vw,32px)}
+.arri p{margin-top:0}
+.arri blockquote{margin:18px 0 14px;font-size:clamp(21px,2.2vw,27px);line-height:1.3;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.arri .bron{font-size:15px;color:var(--zacht)}
 .meer{display:block;margin-top:24px;color:var(--cyaan);text-underline-offset:4px}
 .blok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .blok .breed{grid-column:span 2}
@@ -188,7 +192,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
  .venster img{width:820px;max-width:none}
 }
 @media(max-width:370px){.balk .in{gap:9px}.balk .merk{font-size:15px;gap:8px}.balk .merk img{width:28px;height:28px}.balk .taal{font-size:13px}.balk .knop{padding:0 11px;font-size:14px}}
-@media(min-width:861px) and (max-width:1040px){.balk a[href="#vragen"],.balk a[href="#team"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -196,7 +199,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 <div class="balk"><div class="in">
   <a class="merk" href="#top"><img src="images/free-space/icoon.png" alt="" width="32" height="32">Free Space</a>
-  <a href="#catalogus">Offline catalogue</a><a href="#veilig">Safe copies</a><a href="#opruimen">Tidy up drives</a><a href="#team">Teamwork</a><a href="#vragen">Questions</a>
+  <a href="#catalogus">Offline catalogue</a><a href="#veilig">Safe copies</a><a href="#vragen">Questions</a>
   <a class="taal" href="free-space.html" lang="nl" hreflang="nl" onclick="try{localStorage.setItem('fs-taal','nl')}catch(e){}">Nederlands</a>
   <a class="knop" href="#download">Download</a>
 </div></div>
@@ -212,7 +215,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
       <div class="knoppen"><a class="knop" href="#download">Get it for free</a><button class="knop licht stuur" type="button" hidden>Send the link to your computer</button></div>
     </div>
   </div>
-  <div class="venster"><i><b></b></i><img src="images/free-space/zoeken.jpg" width="2200" height="1326" alt="Free Space searching for festival and showing which drives those projects are on"></div>
+  <div class="venster"><i><b></b></i><img src="images/free-space/zoeken.jpg?v=3" width="2200" height="1326" alt="Free Space showing all projects, with the drives the selected project is on at the right"></div>
 </div></header>
 
 <main>
@@ -223,7 +226,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <p>Connect a drive again later and the Mac app recognises it and updates the catalogue by itself, in the background.</p>
     <p>One search field looks through all your drives at once, so you grab the right one straight away.</p>
   </div>
-  <img class="scherm" src="images/free-space/kast.jpg" width="1700" height="1159" loading="lazy" alt="Browsing the drive Archief 2024 while it is not connected">
+  <img class="scherm" src="images/free-space/kast.jpg?v=3" width="1700" height="1159" loading="lazy" alt="Browsing the drive Archief 2024 while it is not connected">
 </div></section>
 
 <section class="band donker" id="kaarten"><div class="in twee">
@@ -248,7 +251,19 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   </figure>
   <p class="noot">An MHL file records the size, time and checksum of every file, so you can check later whether anything has changed. It is an open standard that other professional software can read too. Verified copying is only available in the Mac app for now.</p>
   <span class="veilig">Safe to format, but only once everything is verified on two drives</span>
-  <a class="meer" href="safe-copies.html">Is this safer than the Finder?</a>
+</div></section>
+
+<section class="band donker" id="finder"><div class="in twee gelijk">
+  <div>
+    <h2>Safer than the Finder</h2>
+    <p>The Finder copies your files. Free Space then reads every copy back and compares it with the original. If something goes wrong because of a bad cable or card reader, you know before your card is empty.</p>
+    <a class="meer" href="safe-copies.html">See the difference</a>
+  </div>
+  <div class="arri">
+    <p>ARRI's guidelines advise against using the Finder or Windows Explorer to transfer original camera footage:</p>
+    <blockquote lang="en">"Your minimum standard should be checksum-verified data backups."</blockquote>
+    <a class="bron" href="https://www.arri.com/en/learn-help/learn-help-camera-system/pre-postproduction/data-transfer">ARRI, Data Transfer and File Handling</a>
+  </div>
 </div></section>
 
 <section class="band" id="opruimen"><div class="in twee om">
@@ -257,7 +272,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <p>Free Space shows which projects are on more than one drive, and which exist in only one place. What you do about it is up to you: Free Space never cleans up anything by itself.</p>
     <p>Starting a new project? You see right away which drive still has room for it.</p>
   </div>
-  <img class="scherm" src="images/free-space/dubbel.jpg" width="1590" height="900" loading="lazy" alt="One project is on both an SSD and an HDD, two projects are on only one SSD">
+  <img class="scherm" src="images/free-space/dubbel.jpg?v=3" width="1590" height="900" loading="lazy" alt="One project is on both an SSD and an HDD, two projects are on only one SSD">
 </div></section>
 
 <section class="band donker" id="team"><div class="in">
@@ -285,7 +300,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <div class="vak breed hoog">
       <h3>Search all the drives on your shelf</h3>
       <p>Type a name and you see at once which drive to grab. Go ahead, try it.</p>
-      <div class="zoek"><input type="search" id="zoek" value="wouter" placeholder="Search for a folder or file" aria-label="Search the example drives" autocomplete="off" spellcheck="false"><ul id="uit" aria-live="polite"></ul></div>
+      <div class="zoek"><input type="search" id="zoek" value="" placeholder="Search for a folder or file" aria-label="Search the example drives" autocomplete="off" spellcheck="false"><ul id="uit" aria-live="polite"></ul></div>
     </div>
     <div class="vak hoog">
       <h3>Offline thumbnails</h3>
@@ -314,7 +329,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band kleur" id="huisstijl"><div class="in">
   <h2>Make it yours</h2>
   <p>Choose your own colour, background and text colour, for example those of your company.</p>
-  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html" title="Example of Free Space in the chosen colours" tabindex="-1"></iframe></div>
+  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=2" title="Example of Free Space in the chosen colours" tabindex="-1"></iframe></div>
   <div class="eigen">
     <div><label for="kleur">Your colour</label><span><i><input type="color" value="#2ecdd8" aria-label="Choose your colour"></i><input type="text" id="kleur" placeholder="colour code" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
     <div><label for="grond">Background</label><span><i><input type="color" value="#161618" aria-label="Choose a background"></i><input type="text" id="grond" placeholder="colour code" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
@@ -330,7 +345,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <details><summary>Do the offline thumbnails take up a lot of space?</summary><p>No. Tested on one of Fred Raket's drives: 3.9 TB with almost 28,000 photos and videos. All thumbnails together take up less than 300 MB. They are stored with your catalogue, not on the drive itself. You choose per drive whether you want them.</p></details>
     <details><summary>Can Free Space delete anything?</summary><p>Reading in a drive changes nothing on it. Only when you choose to move files do the originals go to the trash, and only after the copy has been verified.</p></details>
     <details><summary>How is a copy verified?</summary><p>With a checksum for every file (xxHash64), which other professional copy software uses too. The copying is done by Wrangle, an open source tool by Joenne Spreuwers. Copy a whole card and an MHL file is added automatically. Copy individual files and Free Space keeps the checksums in your catalogue, so you can create the MHL file with one click.</p></details>
-    <details><summary>Who is responsible for my files?</summary><p>Free Space verifies every copy and never deletes anything by itself. You remain responsible for your own files. Fred Raket is not liable for loss of data or other damage.</p></details>
+    <details><summary>Who is responsible for my files?</summary><p>Free Space verifies every copy and never deletes anything by itself. You remain responsible for your own files. Fred Raket is not liable for loss of data or other damage. <a href="safe-copies.html">More about safe copies</a></p></details>
     <details><summary>Does everything work on Windows too?</summary><p>You can read in drives and search, in your browser. Verified card copies are only available in the Mac app for now.</p></details>
   </div>
 </div></section>
@@ -364,7 +379,7 @@ if (navigator.share && matchMedia('(pointer:coarse) and (max-width:860px)').matc
   }
 {
   // zoeken in een paar voorbeeldschijven
-  const L = [['261219_FPV SHOWREEL','SSD Fred'],['261128_SET BOUW','SSD Montage 2'],['261114_WOUTER DEPREZ','SSD Fred'],['261020_BUREAUVOZ','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','Archief 2025'],['260807_DRANOUTER FESTIVAL','SSD Montage 2'],['250801_DRANOUTER FESTIVAL','Archief 2025'],['250523_NERDLAND FESTIVAL','Archief 2025'],['250326_WOUTER DEPREZ','Archief 2025'],['241011_STUDIO','Archief 2024'],['240914_GLOBAL FASHION','Archief 2024'],['240610_SPERANZA DRIVERS','Archief 2024'],['240524_NERDLAND FESTIVAL','Archief 2024'],['240326_BUREAUVOZ','Archief 2024'],['240222_DE VOLKSJURY','Archief 2024'],['240120_SOFIE LEMAIRE','Archief 2024'],['230804_DRANOUTER FESTIVAL','Archief 2023'],['230526_NERDLAND FESTIVAL','Archief 2023'],['230217_WOUTER DEPREZ','Archief 2023']];
+  const L = [['261219_FPV SHOWREEL','SSD Fred'],['261128_SET BOUW','SSD Montage 2'],['261114_WOUTER DEPREZ','SSD Fred'],['261020_BUREAUVOZ','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','Archief 2025'],['260718_DRONE ALPEN','SSD Montage 2'],['250801_DRANOUTER','Archief 2025'],['250509_MUZIEKCLIP','Archief 2025'],['250326_MAKER VIDEO','Archief 2025'],['240914_GLOBAL FASHION','Archief 2024'],['240610_SPERANZA DRIVERS','Archief 2024'],['240222_DE VOLKSJURY','Archief 2024'],['240120_SOFIE LEMAIRE','Archief 2024'],['231012_PODCAST STUDIO','Archief 2023'],['230526_NERDLAND','Archief 2023'],['230217_THEATERTOUR','Archief 2023']];
   const veld = document.getElementById('zoek'), uit = document.getElementById('uit');
   const toon = () => {
     const t = veld.value.trim().toUpperCase(), r = L.filter(x => (x[0] + ' ' + x[1].toUpperCase()).includes(t)).slice(0, 5);
@@ -374,7 +389,7 @@ if (navigator.share && matchMedia('(pointer:coarse) and (max-width:860px)').matc
       else { const m = document.createElement('mark'); m.textContent = n.slice(i, i + t.length); naam.append(n.slice(0, i), m, n.slice(i + t.length)); }
       schijf.textContent = d; li.append(naam, schijf); return li;
     }));
-    if (!r.length) { const li = document.createElement('li'); li.className = 'leeg'; li.textContent = 'Nothing found. Try nerdland, volksjury or festival.'; uit.append(li); }
+    if (!r.length) { const li = document.createElement('li'); li.className = 'leeg'; li.textContent = 'Nothing found. Try fpv, volksjury or archief.'; uit.append(li); }
   };
   veld.oninput = toon; toon();
 }

@@ -7,7 +7,7 @@
 <meta name="description" content="Wat Free Space controleert als je een kaart kopieert, wat de Finder niet doet, en wat geen enkel programma kan beloven.">
 <meta property="og:title" content="Is Free Space veiliger dan de Finder?">
 <meta property="og:description" content="Wat Free Space controleert als je een kaart kopieert, wat de Finder niet doet, en wat geen enkel programma kan beloven.">
-<meta property="og:image" content="https://fredraket.be/images/free-space/delen-nl.jpg">
+<meta property="og:image" content="https://fredraket.be/images/free-space/delen-nl.jpg?v=3">
 <meta property="og:url" content="https://fredraket.be/veilig-kopieren.html">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://fredraket.be/veilig-kopieren.html">
@@ -83,6 +83,10 @@ strong{color:var(--tekst)}
 .bewijs tbody tr{border-top:1px solid var(--lijn)}
 .bewijs td:last-child{color:var(--groen)}
 .noot{margin-top:20px}
+.arri{border-left:3px solid var(--cyaan);padding-left:clamp(20px,2.6vw,32px)}
+.arri p{margin-top:0}
+.arri blockquote{margin:18px 0 14px;font-size:clamp(21px,2.2vw,27px);line-height:1.3;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.arri .bron{font-size:15px;color:var(--zacht)}
 .meer{display:block;margin-top:24px;color:var(--cyaan);text-underline-offset:4px}
 .blok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .blok .breed{grid-column:span 2}
@@ -186,7 +190,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
  .venster img{width:820px;max-width:none}
 }
 @media(max-width:370px){.balk .in{gap:9px}.balk .merk{font-size:15px;gap:8px}.balk .merk img{width:28px;height:28px}.balk .taal{font-size:13px}.balk .knop{padding:0 11px;font-size:14px}}
-@media(min-width:861px) and (max-width:1040px){.balk a[href="#vragen"],.balk a[href="#team"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .uitleg .in{max-width:860px}
@@ -222,8 +225,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <table class="verg"><thead><tr><th scope="col">Bij het kopiëren</th><th scope="col">Finder</th><th scope="col">Free Space</th></tr></thead><tbody><tr><th scope="row">Meldt een fout tijdens het kopiëren</th><td class=ja>Ja</td><td class="ja">Ja</td></tr><tr><th scope="row">Leest de kopie opnieuw en vergelijkt ze met het origineel</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Bewaart een controlegetal per bestand</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Maakt een MHL-bestand als bewijs</th><td>Nee</td><td class="ja">Ja</td></tr><tr><th scope="row">Toont of een kaart al op een andere schijf staat</th><td>Nee</td><td class="ja">Ja</td></tr></tbody></table>
 </div></section>
 <section class="band"><div class="in">
-  <h2>Dat zeg ik niet alleen</h2>
-  <p>ARRI maakt camera's voor speelfilms. Zij raden af om originele camerabeelden gewoon met de Finder of de Windows Verkenner te kopiëren, en vragen minstens dit:</p>
+  <h2>Wat ARRI aanraadt</h2>
+  <p>De richtlijnen van ARRI raden de Finder en Windows Verkenner af voor het overzetten van originele camerabeelden:</p>
   <blockquote lang="en">"Your minimum standard should be checksum-verified data backups."<footer><a href="https://www.arri.com/en/learn-help/learn-help-camera-system/pre-postproduction/data-transfer">ARRI, Data Transfer and File Handling</a></footer></blockquote>
 </div></section>
 <section class="band donker"><div class="in">
@@ -233,7 +236,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 </div></section>
 <section class="band"><div class="in">
   <h2>Wat geen enkel programma kan</h2>
-  <ul><li>Een bestand herstellen dat al beschadigd op je kaart stond. De kopie is dan exact even beschadigd.</li><li>Voorkomen dat een schijf later stukgaat. Daarom toont Free Space wat nog maar op één plek staat.</li></ul>
+  <ul><li>Een bestand herstellen dat al beschadigd op je kaart stond. De kopie is dan exact even beschadigd.</li><li>Voorkomen dat een schijf later stukgaat. Daarom toont Free Space wat nog maar op één plek gebackupt staat.</li></ul>
   <p>Daarom blijf je zelf verantwoordelijk voor je bestanden, en is Fred Raket niet aansprakelijk voor verlies van data.</p>
   <p><a class="knop" href="free-space.html">Terug naar Free Space</a></p>
 </div></section>

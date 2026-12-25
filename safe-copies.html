@@ -7,7 +7,7 @@
 <meta name="description" content="What Free Space checks when you copy a card, what the Finder does not do, and what no software can promise.">
 <meta property="og:title" content="Is Free Space safer than the Finder?">
 <meta property="og:description" content="What Free Space checks when you copy a card, what the Finder does not do, and what no software can promise.">
-<meta property="og:image" content="https://fredraket.be/images/free-space/delen-en.jpg">
+<meta property="og:image" content="https://fredraket.be/images/free-space/delen-en.jpg?v=3">
 <meta property="og:url" content="https://fredraket.be/safe-copies.html">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://fredraket.be/safe-copies.html">
@@ -83,6 +83,10 @@ strong{color:var(--tekst)}
 .bewijs tbody tr{border-top:1px solid var(--lijn)}
 .bewijs td:last-child{color:var(--groen)}
 .noot{margin-top:20px}
+.arri{border-left:3px solid var(--cyaan);padding-left:clamp(20px,2.6vw,32px)}
+.arri p{margin-top:0}
+.arri blockquote{margin:18px 0 14px;font-size:clamp(21px,2.2vw,27px);line-height:1.3;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.arri .bron{font-size:15px;color:var(--zacht)}
 .meer{display:block;margin-top:24px;color:var(--cyaan);text-underline-offset:4px}
 .blok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .blok .breed{grid-column:span 2}
@@ -186,7 +190,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
  .venster img{width:820px;max-width:none}
 }
 @media(max-width:370px){.balk .in{gap:9px}.balk .merk{font-size:15px;gap:8px}.balk .merk img{width:28px;height:28px}.balk .taal{font-size:13px}.balk .knop{padding:0 11px;font-size:14px}}
-@media(min-width:861px) and (max-width:1040px){.balk a[href="#vragen"],.balk a[href="#team"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .uitleg .in{max-width:860px}
@@ -222,8 +225,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   <table class="verg"><thead><tr><th scope="col">When copying</th><th scope="col">Finder</th><th scope="col">Free Space</th></tr></thead><tbody><tr><th scope="row">Reports an error during the copy</th><td class=ja>Yes</td><td class="ja">Yes</td></tr><tr><th scope="row">Reads the copy back and compares it with the original</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Keeps a checksum for every file</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Creates an MHL file as proof</th><td>No</td><td class="ja">Yes</td></tr><tr><th scope="row">Shows whether a card is already on another drive</th><td>No</td><td class="ja">Yes</td></tr></tbody></table>
 </div></section>
 <section class="band"><div class="in">
-  <h2>Don't just take my word for it</h2>
-  <p>ARRI makes cameras for feature films. They advise against copying original camera footage with just the Finder or Windows Explorer, and ask for at least this:</p>
+  <h2>What ARRI recommends</h2>
+  <p>ARRI's guidelines advise against using the Finder or Windows Explorer to transfer original camera footage:</p>
   <blockquote lang="en">"Your minimum standard should be checksum-verified data backups."<footer><a href="https://www.arri.com/en/learn-help/learn-help-camera-system/pre-postproduction/data-transfer">ARRI, Data Transfer and File Handling</a></footer></blockquote>
 </div></section>
 <section class="band donker"><div class="in">
@@ -233,7 +236,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 </div></section>
 <section class="band"><div class="in">
   <h2>What no software can do</h2>
-  <ul><li>Repair a file that was already damaged on your card. The copy will be damaged in exactly the same way.</li><li>Keep a drive from failing later. That is why Free Space shows what exists in only one place.</li></ul>
+  <ul><li>Repair a file that was already damaged on your card. The copy will be damaged in exactly the same way.</li><li>Keep a drive from failing later. That is why Free Space shows what is backed up in only one place.</li></ul>
   <p>That is why you remain responsible for your own files, and Fred Raket is not liable for loss of data.</p>
   <p><a class="knop" href="free-space-en.html">Back to Free Space</a></p>
 </div></section>

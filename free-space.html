@@ -7,7 +7,7 @@
 <meta name="description" content="Weet op welke schijf je project staat, ook als ze in de kast ligt. Gratis catalogus voor schijven, kaarten en projecten, gemaakt door een filmmaker.">
 <meta property="og:title" content="Free Space: weet op welke schijf je project staat">
 <meta property="og:description" content="Gratis catalogus voor schijven, kaarten en projecten. Voor filmmakers en fotografen, alleen of met een team.">
-<meta property="og:image" content="https://fredraket.be/images/free-space/delen-nl.jpg">
+<meta property="og:image" content="https://fredraket.be/images/free-space/delen-nl.jpg?v=3">
 <meta property="og:url" content="https://fredraket.be/free-space.html">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -93,6 +93,10 @@ strong{color:var(--tekst)}
 .bewijs tbody tr{border-top:1px solid var(--lijn)}
 .bewijs td:last-child{color:var(--groen)}
 .noot{margin-top:20px}
+.arri{border-left:3px solid var(--cyaan);padding-left:clamp(20px,2.6vw,32px)}
+.arri p{margin-top:0}
+.arri blockquote{margin:18px 0 14px;font-size:clamp(21px,2.2vw,27px);line-height:1.3;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.arri .bron{font-size:15px;color:var(--zacht)}
 .meer{display:block;margin-top:24px;color:var(--cyaan);text-underline-offset:4px}
 .blok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .blok .breed{grid-column:span 2}
@@ -196,7 +200,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
  .venster img{width:820px;max-width:none}
 }
 @media(max-width:370px){.balk .in{gap:9px}.balk .merk{font-size:15px;gap:8px}.balk .merk img{width:28px;height:28px}.balk .taal{font-size:13px}.balk .knop{padding:0 11px;font-size:14px}}
-@media(min-width:861px) and (max-width:1040px){.balk a[href="#vragen"],.balk a[href="#team"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -204,7 +207,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 <div class="balk"><div class="in">
   <a class="merk" href="#top"><img src="images/free-space/icoon.png" alt="" width="32" height="32">Free Space</a>
-  <a href="#catalogus">Offline catalogus</a><a href="#veilig">Veilig kopiëren</a><a href="#opruimen">Schijven opruimen</a><a href="#team">Samenwerken</a><a href="#vragen">Vragen</a>
+  <a href="#catalogus">Offline catalogus</a><a href="#veilig">Veilig kopiëren</a><a href="#vragen">Vragen</a>
   <a class="taal" href="free-space-en.html" lang="en" hreflang="en">English</a>
   <a class="knop" href="#download">Download</a>
 </div></div>
@@ -220,7 +223,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
       <div class="knoppen"><a class="knop" href="#download">Get it for free</a><button class="knop licht stuur" type="button" hidden>Stuur de link naar je computer</button></div>
     </div>
   </div>
-  <div class="venster"><i><b></b></i><img src="images/free-space/zoeken.jpg" width="2200" height="1326" alt="Free Space zoekt naar festival en toont op welke schijven die projecten staan"></div>
+  <div class="venster"><i><b></b></i><img src="images/free-space/zoeken.jpg?v=3" width="2200" height="1326" alt="Free Space toont alle projecten, en rechts op welke schijven het gekozen project staat"></div>
 </div></header>
 
 <main>
@@ -231,7 +234,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <p>Sluit je een schijf later opnieuw aan, dan herkent de Mac-app ze en werkt ze de catalogus vanzelf bij, op de achtergrond.</p>
     <p>Eén zoekveld kijkt in al je schijven tegelijk. Je haalt dus meteen de juiste uit de kast.</p>
   </div>
-  <img class="scherm" src="images/free-space/kast.jpg" width="1700" height="1159" loading="lazy" alt="Bladeren in de schijf Archief 2024 terwijl ze niet aangesloten is">
+  <img class="scherm" src="images/free-space/kast.jpg?v=3" width="1700" height="1159" loading="lazy" alt="Bladeren in de schijf Archief 2024 terwijl ze niet aangesloten is">
 </div></section>
 
 <section class="band donker" id="kaarten"><div class="in twee">
@@ -256,7 +259,19 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
   </figure>
   <p class="noot">Een MHL-bestand legt per bestand de grootte, het tijdstip en een controlegetal vast. Daarmee kan je later nog nakijken of er iets veranderd is. Het is een open standaard, die ook andere professionele programma's kunnen lezen. Kopiëren met controle zit voorlopig alleen in de Mac-app.</p>
   <span class="veilig">Veilig om te formatteren, pas als alles op twee schijven goed staat</span>
-  <a class="meer" href="veilig-kopieren.html">Is dit veiliger dan de Finder?</a>
+</div></section>
+
+<section class="band donker" id="finder"><div class="in twee gelijk">
+  <div>
+    <h2>Veiliger dan de Finder</h2>
+    <p>De Finder kopieert je bestanden. Free Space leest elke kopie daarna opnieuw en vergelijkt ze met het origineel. Loopt er iets mis door een slechte kabel of kaartlezer, dan weet je het voor je kaart leeg is.</p>
+    <a class="meer" href="veilig-kopieren.html">Bekijk het verschil</a>
+  </div>
+  <div class="arri">
+    <p>De richtlijnen van ARRI raden de Finder en Windows Verkenner af voor het overzetten van originele camerabeelden:</p>
+    <blockquote lang="en">"Your minimum standard should be checksum-verified data backups."</blockquote>
+    <a class="bron" href="https://www.arri.com/en/learn-help/learn-help-camera-system/pre-postproduction/data-transfer">ARRI, Data Transfer and File Handling</a>
+  </div>
 </div></section>
 
 <section class="band" id="opruimen"><div class="in twee om">
@@ -265,7 +280,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <p>Free Space toont welke projecten op meer dan één schijf staan, en welke nog maar op één plek. Jij beslist wat je daarmee doet: Free Space ruimt nooit zelf iets op.</p>
     <p>Voor een nieuw project zie je meteen op welke schijf het nog past.</p>
   </div>
-  <img class="scherm" src="images/free-space/dubbel.jpg" width="1590" height="900" loading="lazy" alt="Eén project staat op een SSD en een HDD, twee projecten staan nog maar op één SSD">
+  <img class="scherm" src="images/free-space/dubbel.jpg?v=3" width="1590" height="900" loading="lazy" alt="Eén project staat op een SSD en een HDD, twee projecten staan nog maar op één SSD">
 </div></section>
 
 <section class="band donker" id="team"><div class="in">
@@ -293,7 +308,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <div class="vak breed hoog">
       <h3>Zoeken in al je schijven die in de kast liggen</h3>
       <p>Typ een naam en je ziet meteen welke schijf je moet nemen. Probeer maar.</p>
-      <div class="zoek"><input type="search" id="zoek" value="wouter" placeholder="Zoek een map of bestand" aria-label="Zoeken in de voorbeeldschijven" autocomplete="off" spellcheck="false"><ul id="uit" aria-live="polite"></ul></div>
+      <div class="zoek"><input type="search" id="zoek" value="" placeholder="Zoek een map of bestand" aria-label="Zoeken in de voorbeeldschijven" autocomplete="off" spellcheck="false"><ul id="uit" aria-live="polite"></ul></div>
     </div>
     <div class="vak hoog">
       <h3>Offline thumbnails</h3>
@@ -322,7 +337,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 <section class="band kleur" id="huisstijl"><div class="in">
   <h2>Maak het van jou</h2>
   <p>Kies je eigen kleur, achtergrond en letterkleur, bijvoorbeeld die van je bedrijf.</p>
-  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html" title="Voorbeeld van Free Space in de gekozen kleuren" tabindex="-1"></iframe></div>
+  <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=2" title="Voorbeeld van Free Space in de gekozen kleuren" tabindex="-1"></iframe></div>
   <div class="eigen">
     <div><label for="kleur">Jouw kleur</label><span><i><input type="color" value="#2ecdd8" aria-label="Jouw kleur kiezen"></i><input type="text" id="kleur" placeholder="kleurcode" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
     <div><label for="grond">Achtergrond</label><span><i><input type="color" value="#161618" aria-label="Achtergrond kiezen"></i><input type="text" id="grond" placeholder="kleurcode" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
@@ -337,7 +352,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
     <details><summary>Nemen de offline thumbnails veel plaats in?</summary><p>Nee. Getest op een schijf van Fred Raket: 3,9 TB met bijna 28.000 foto's en video's. Alle thumbnails samen nemen minder dan 300 MB in. Ze staan bij je catalogus, dus niet op de schijf zelf. Je kiest per schijf of je ze wil.</p></details>
     <details><summary>Kan Free Space iets wissen?</summary><p>Inlezen verandert niets op je schijven. Alleen als je zelf kiest om bestanden te verplaatsen, gaan de originelen naar de prullenbak, en pas nadat de kopie gecontroleerd is.</p></details>
     <details><summary>Hoe wordt een kopie gecontroleerd?</summary><p>Met een controlegetal per bestand (xxHash64), dat ook andere professionele kopieerprogramma's gebruiken. Het kopiëren gebeurt met Wrangle, een open source programma van Joenne Spreuwers. Kopieer je een hele kaart, dan komt er vanzelf een MHL-bestand bij. Kopieer je losse bestanden, dan bewaart Free Space de controlegetallen in je catalogus en maak je het MHL-bestand met één klik.</p></details>
-    <details><summary>Wie is verantwoordelijk voor mijn bestanden?</summary><p>Free Space controleert elke kopie en wist nooit iets uit zichzelf. Je blijft zelf verantwoordelijk voor je bestanden. Fred Raket is niet aansprakelijk voor verlies van data of andere schade.</p></details>
+    <details><summary>Wie is verantwoordelijk voor mijn bestanden?</summary><p>Free Space controleert elke kopie en wist nooit iets uit zichzelf. Je blijft zelf verantwoordelijk voor je bestanden. Fred Raket is niet aansprakelijk voor verlies van data of andere schade. <a href="veilig-kopieren.html">Meer info over veilig kopiëren</a></p></details>
     <details><summary>Kan ik alles ook op Windows?</summary><p>Je kan er schijven inlezen en zoeken, in je browser. Kaarten kopiëren met controle kan voorlopig alleen met de Mac-app.</p></details>
   </div>
 </div></section>
@@ -371,7 +386,7 @@ if (navigator.share && matchMedia('(pointer:coarse) and (max-width:860px)').matc
   }
 {
   // zoeken in een paar voorbeeldschijven
-  const L = [['261219_FPV SHOWREEL','SSD Fred'],['261128_SET BOUW','SSD Montage 2'],['261114_WOUTER DEPREZ','SSD Fred'],['261020_BUREAUVOZ','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','Archief 2025'],['260807_DRANOUTER FESTIVAL','SSD Montage 2'],['250801_DRANOUTER FESTIVAL','Archief 2025'],['250523_NERDLAND FESTIVAL','Archief 2025'],['250326_WOUTER DEPREZ','Archief 2025'],['241011_STUDIO','Archief 2024'],['240914_GLOBAL FASHION','Archief 2024'],['240610_SPERANZA DRIVERS','Archief 2024'],['240524_NERDLAND FESTIVAL','Archief 2024'],['240326_BUREAUVOZ','Archief 2024'],['240222_DE VOLKSJURY','Archief 2024'],['240120_SOFIE LEMAIRE','Archief 2024'],['230804_DRANOUTER FESTIVAL','Archief 2023'],['230526_NERDLAND FESTIVAL','Archief 2023'],['230217_WOUTER DEPREZ','Archief 2023']];
+  const L = [['261219_FPV SHOWREEL','SSD Fred'],['261128_SET BOUW','SSD Montage 2'],['261114_WOUTER DEPREZ','SSD Fred'],['261020_BUREAUVOZ','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','SSD Montage 1'],['260910_CINEZEE INDUSTRY DAY','Archief 2025'],['260718_DRONE ALPEN','SSD Montage 2'],['250801_DRANOUTER','Archief 2025'],['250509_MUZIEKCLIP','Archief 2025'],['250326_MAKER VIDEO','Archief 2025'],['240914_GLOBAL FASHION','Archief 2024'],['240610_SPERANZA DRIVERS','Archief 2024'],['240222_DE VOLKSJURY','Archief 2024'],['240120_SOFIE LEMAIRE','Archief 2024'],['231012_PODCAST STUDIO','Archief 2023'],['230526_NERDLAND','Archief 2023'],['230217_THEATERTOUR','Archief 2023']];
   const veld = document.getElementById('zoek'), uit = document.getElementById('uit');
   const toon = () => {
     const t = veld.value.trim().toUpperCase(), r = L.filter(x => (x[0] + ' ' + x[1].toUpperCase()).includes(t)).slice(0, 5);
@@ -381,7 +396,7 @@ if (navigator.share && matchMedia('(pointer:coarse) and (max-width:860px)').matc
       else { const m = document.createElement('mark'); m.textContent = n.slice(i, i + t.length); naam.append(n.slice(0, i), m, n.slice(i + t.length)); }
       schijf.textContent = d; li.append(naam, schijf); return li;
     }));
-    if (!r.length) { const li = document.createElement('li'); li.className = 'leeg'; li.textContent = 'Niets gevonden. Probeer nerdland, volksjury of festival.'; uit.append(li); }
+    if (!r.length) { const li = document.createElement('li'); li.className = 'leeg'; li.textContent = 'Niets gevonden. Probeer fpv, volksjury of archief.'; uit.append(li); }
   };
   veld.oninput = toon; toon();
 }
