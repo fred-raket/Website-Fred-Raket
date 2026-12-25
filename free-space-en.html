@@ -113,6 +113,12 @@ strong{color:var(--tekst)}
 .boom span{display:block;padding:3px 0 3px 22px;border-left:1px solid var(--lijn2);margin-left:6px}
 .boom span:first-child{padding-left:0;border:0;margin:0;color:var(--tekst);font-weight:600}
 .boom .c{padding-left:46px;color:var(--cyaan)}
+.naast{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.naast .boom span+span{padding-left:14px}
+.boom.namen span{padding:5px 0;border:0;margin:0;color:var(--tekst);font-weight:600}
+.werk{margin-bottom:32px}
+.kleur .vak p{margin:10px 0 24px;font-size:inherit}
+.kleur .kl{margin-top:64px;font-size:clamp(24px,2.6vw,32px)}
 .sterren span{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;opacity:.55}
 .sterren .ja{background:var(--paneel2);color:var(--tekst);opacity:1}
 .sterren b{color:#f4c542;letter-spacing:2px}
@@ -323,6 +329,26 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 <section class="band kleur" id="huisstijl"><div class="in">
   <h2>Make it yours</h2>
+  <p>Already have your own way of working? Keep it. Free Space adapts to your workflow, not the other way around.</p>
+  <div class="blok werk">
+    <div class="vak">
+      <h3>Your own folders</h3>
+      <p>Show it a project folder you already have, and Free Space takes over the folders and the way it is named.</p>
+      <div class="boom"><span>261219_FPV SHOWREEL</span><span>01_EDIT</span><span>02_FOOTAGE</span><span>03_SOUND</span><span>04_DELIVERY</span></div>
+    </div>
+    <div class="vak">
+      <h3>Your own names</h3>
+      <p>Do your projects start with a date or with a project number? You choose, and that is how Free Space recognises your projects on every drive.</p>
+      <div class="boom namen"><span>261219_FPV SHOWREEL</span><span>2026-12-19_FPV SHOWREEL</span><span>P0042_FPV SHOWREEL</span></div>
+    </div>
+    <div class="vak">
+      <h3>Per type of project</h3>
+      <p>A video needs different folders than a photo shoot. Create a folder structure for each type, and pick it when you start a new project.</p>
+      <div class="naast"><div class="boom"><span>Video</span><span>01_EDIT</span><span>02_FOOTAGE</span><span>03_SOUND</span><span>04_DELIVERY</span></div><div class="boom"><span>Photo</span><span>01_RAW</span><span>02_LIGHTROOM</span><span>03_EXPORT</span></div></div>
+    </div>
+  </div>
+  <p>You only set it up once. Every new project then gets your folders by itself, and in a team everyone works with the same layout.</p>
+  <h3 class="kl">In your own colours too</h3>
   <p>Choose your own colour, background and text colour, for example those of your company.</p>
   <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=4" title="Example of Free Space in the chosen colours" tabindex="-1"></iframe></div>
   <div class="eigen">

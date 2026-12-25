@@ -121,6 +121,12 @@ strong{color:var(--tekst)}
 .boom span{display:block;padding:3px 0 3px 22px;border-left:1px solid var(--lijn2);margin-left:6px}
 .boom span:first-child{padding-left:0;border:0;margin:0;color:var(--tekst);font-weight:600}
 .boom .c{padding-left:46px;color:var(--cyaan)}
+.naast{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.naast .boom span+span{padding-left:14px}
+.boom.namen span{padding:5px 0;border:0;margin:0;color:var(--tekst);font-weight:600}
+.werk{margin-bottom:32px}
+.kleur .vak p{margin:10px 0 24px;font-size:inherit}
+.kleur .kl{margin-top:64px;font-size:clamp(24px,2.6vw,32px)}
 .sterren span{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;opacity:.55}
 .sterren .ja{background:var(--paneel2);color:var(--tekst);opacity:1}
 .sterren b{color:#f4c542;letter-spacing:2px}
@@ -331,6 +337,26 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 <section class="band kleur" id="huisstijl"><div class="in">
   <h2>Maak het van jou</h2>
+  <p>Heb je al een vaste manier van werken? Hou ze. Free Space past zich aan jouw workflow aan, niet omgekeerd.</p>
+  <div class="blok werk">
+    <div class="vak">
+      <h3>Je eigen mappen</h3>
+      <p>Toon een projectmap die je al hebt, en Free Space neemt de mappen en de opbouw van de naam over.</p>
+      <div class="boom"><span>261219_FPV SHOWREEL</span><span>01_EDIT</span><span>02_FOOTAGE</span><span>03_SOUND</span><span>04_DELIVERY</span></div>
+    </div>
+    <div class="vak">
+      <h3>Je eigen namen</h3>
+      <p>Begint een project bij jou met een datum of met een projectnummer? Jij kiest, en Free Space herkent je projecten daaraan op elke schijf.</p>
+      <div class="boom namen"><span>261219_FPV SHOWREEL</span><span>2026-12-19_FPV SHOWREEL</span><span>P0042_FPV SHOWREEL</span></div>
+    </div>
+    <div class="vak">
+      <h3>Per soort project</h3>
+      <p>Een video heeft andere mappen nodig dan een fotoshoot. Maak voor elke soort een eigen mappenstructuur, en kies ze als je een nieuw project begint.</p>
+      <div class="naast"><div class="boom"><span>Video</span><span>01_EDIT</span><span>02_FOOTAGE</span><span>03_SOUND</span><span>04_DELIVERY</span></div><div class="boom"><span>Foto</span><span>01_RAW</span><span>02_LIGHTROOM</span><span>03_EXPORT</span></div></div>
+    </div>
+  </div>
+  <p>Eén keer instellen is genoeg. Elk nieuw project krijgt daarna vanzelf jouw mappen, en in een team werkt iedereen met dezelfde indeling.</p>
+  <h3 class="kl">Ook in je eigen kleuren</h3>
   <p>Kies je eigen kleur, achtergrond en letterkleur, bijvoorbeeld die van je bedrijf.</p>
   <div class="kleuren"><iframe src="images/free-space/voorbeeld.html?v=4" title="Voorbeeld van Free Space in de gekozen kleuren" tabindex="-1"></iframe></div>
   <div class="eigen">
