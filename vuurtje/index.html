@@ -27,6 +27,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <label class="kies">Kies de film<input id="bestand" type="file" accept="video/*,.mp4,.mov"></label>
 <p id="bewaard" class="keus"></p>
 <p class="keus"><label><input type="checkbox" id="vanzelf" checked> Vanzelf starten als iemand de bril opzet</label></p>
+<p class="keus"><label><input type="checkbox" id="kamer" checked> Na de film de echte kamer tonen</label></p>
 </main>
 <video id="film" playsinline preload="auto" crossorigin="anonymous" hidden></video>
 <script>
@@ -38,12 +39,20 @@ const KORT = 5000, LANG = 60000, TEL = 8;  // bril af: tot 5 s gewoon verder, to
 const TEST = location.port === "8443";
 function spoor(...a) { if (!TEST) return; let b = 0; try { for (let i = 0; i < film.buffered.length; i++) if (film.buffered.end(i) > film.currentTime && film.buffered.start(i) <= film.currentTime + .1) b = film.buffered.end(i) - film.currentTime; } catch {} fetch("meld?" + encodeURIComponent([...a, "op " + film.currentTime.toFixed(1), "voorraad " + b.toFixed(1), film.paused ? "stil" : "loopt"].join(" | "))).catch(() => {}); }
 for (const n of ["waiting", "stalled", "playing", "pause", "ended", "error", "emptied"]) film.addEventListener(n, () => spoor(n, X && X.stand));
-// ---- sterren op de pagina
-{ const c = $("lucht"), x = c.getContext("2d"); const teken = () => { c.width = innerWidth; c.height = innerHeight; for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(255,250,240,${Math.random() ** 3})`; x.fillRect(Math.random() * c.width, Math.random() * c.height, 1.6, 1.6); } }; teken(); addEventListener("resize", teken); }
+// ---- eerste beeld van de film als achtergrond (is dat zwart, dan een beeld iets later)
+const X_BEELD = { t: 0 };
+function schilder() { const c = $("lucht"), x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight; x.fillStyle = "#07090e"; x.fillRect(0, 0, W, H); if (!film.videoWidth) return; const q = film.videoWidth, k = film.videoHeight >= q ? film.videoHeight / 2 : film.videoHeight, m = Math.max(W / q, H / k) * 1.35; x.globalAlpha = .5; x.drawImage(film, 0, 0, q, k, (W - q * m) / 2, (H - k * m) / 2, q * m, k * m); x.globalAlpha = 1; }
+const naar = t => new Promise(k => { if (Math.abs(film.currentTime - t) < .01) return k(); const f = () => { film.removeEventListener("seeked", f); k(); }; film.addEventListener("seeked", f); film.currentTime = t; });
+async function eersteBeeld() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 32; const x = c.getContext("2d", { willReadFrequently: true });
+  for (const t of [0, 1, 3, 6]) { if (t >= film.duration) break; await naar(t); x.drawImage(film, 0, 0, 64, 32); const d = x.getImageData(0, 0, 64, 32).data; let l = 0; for (let i = 0; i < d.length; i += 4) l += d[i] + d[i + 1] + d[i + 2]; X_BEELD.t = t; if (l / (64 * 32 * 3) > 10) break; }
+  schilder();
+}
+addEventListener("resize", schilder); schilder();
 // ---- film kiezen: van de bril zelf, of van de Mac tijdens het testen
 let klaar = false, vr = false;
 function bron(url, naam) { klaar = false; film.src = url; film.load(); zeg("Film laden: " + naam); }
-film.addEventListener("loadeddata", () => { klaar = true; zeg(`Klaar. ${film.videoWidth} x ${film.videoHeight}, ${Math.floor(film.duration / 60)}:${String(Math.floor(film.duration % 60)).padStart(2, "0")}`); knop(); });
+film.addEventListener("loadeddata", async () => { try { await eersteBeeld(); } catch {} klaar = true; zeg(`Klaar. ${film.videoWidth} x ${film.videoHeight}, ${Math.floor(film.duration / 60)}:${String(Math.floor(film.duration % 60)).padStart(2, "0")}`); knop(); });
 film.addEventListener("error", () => { klaar = false; knop(); zeg("Deze film kan de bril niet afspelen (" + (film.error && film.error.message || "fout") + ")"); });
 $("bestand").addEventListener("change", e => { const f = e.target.files[0]; if (f) { bron(URL.createObjectURL(f), f.name); onthoud(f); } });
 // ---- film en pagina in de bril bewaren: daarna werkt alles zonder Mac en zonder internet
@@ -102,7 +111,6 @@ const verslag = () => G.top && Math.max(...G.top) > 1e-4 ? (G.soort === "3d" ? "
 // ---- in de bril
 var X = { s: null, stand: "wacht", kijk: 0, tekst: "", weg: 0, plaats: 12, waar: 0, frames: 0 };
 const doek = document.createElement("canvas"); doek.width = 2048; doek.height = 1024; const dx = doek.getContext("2d");
-const ster = Array.from({ length: 260 }, () => [Math.random() * 2048, Math.random() * 1024, Math.random() * 2.4, Math.random()]);
 const [glas, vul] = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = 760; c.height = 640; return c; }), hx = glas.getContext("2d"), vx = vul.getContext("2d");
 const HAND = [];                         // 7 standen, elk maar een keer getekend
 const stand7 = () => { const f = performance.now() / 1800 % 1, q = f < .35 ? 0 : f < .5 ? (f - .35) / .15 : f < .85 ? 1 : 1 - (f - .85) / .15; return Math.round(q * q * (3 - 2 * q) * 6); };
@@ -117,7 +125,7 @@ function hand(k) {
   const c = document.createElement("canvas"); c.width = 760; c.height = 640; const y = c.getContext("2d"); y.globalAlpha = .2; y.drawImage(vul, 0, 0); y.globalAlpha = .8; y.drawImage(glas, 0, 0); return HAND[k] = c;
 }
 function tekenBord(groot, klein, icoon) {
-  dx.globalAlpha = 1; dx.fillStyle = "#05070d"; dx.fillRect(0, 0, 2048, 1024); dx.fillStyle = "#fffaf0"; for (const [x, y, d, a] of ster) { dx.globalAlpha = a; dx.fillRect(x, y, d, d); } dx.globalAlpha = 1;
+  dx.globalAlpha = 1; dx.clearRect(0, 0, 2048, 1024); dx.fillStyle = "rgba(6,8,13,.74)"; dx.beginPath(); dx.roundRect(4, 4, 2040, 1016, 90); dx.fill();
   dx.textAlign = "center"; dx.fillStyle = "#f4efe6"; dx.font = `800 ${icoon ? 130 : 160}px system-ui,sans-serif`; dx.fillText("HET LAATSTE VUURTJE", 1024, icoon ? 200 : 420, 1900);
   if (icoon) {
     const k = stand7(); dx.drawImage(hand(k), 624, 215);
@@ -128,23 +136,23 @@ function tekenBord(groot, klein, icoon) {
 function bord(soort, n) {
   X.b1 = soort; X.b2 = n; const v = $("vanzelf").checked;
   if (soort === "einde") tekenBord("Bedankt voor het kijken", "Je mag de bril afzetten");
-  else if (soort === "keuze") tekenBord("Was je al aan het kijken? Knijp", v ? `Dan gaat de film verder. Anders begint hij opnieuw over ${n}` : `Dan gaat de film verder. Nieuw hier? Wacht nog ${n}`, true);
-  else if (v) tekenBord("De film begint over " + n, "Of knijp met duim en wijsvinger om meteen te starten", true);
-  else tekenBord("Knijp om te starten", "Duim en wijsvinger tegen elkaar. Kijk recht vooruit.", true);
+  else if (soort === "keuze") tekenBord("Was je al aan het kijken? Knijp", v ? `Dan gaat de film verder. Anders begint hij opnieuw over ${n}` : `Dan gaat de film verder. Nieuw hier? Wacht nog ${n}`);
+  else if (v) tekenBord("De film begint over " + n, "Ga rustig zitten en kijk recht vooruit");   // knijpen werkt ook, maar staat niet in beeld
+  else tekenBord("Knijp om te starten", "Duim en wijsvinger tegen elkaar. Kijk recht vooruit.");
 }
 function tel(soort) {                    // aftellen op het scherm, daarna van voor af aan
   clearInterval(X.tel); let n = TEL; bord(soort, n); const v = $("vanzelf").checked; if (!v && soort !== "keuze") return;
   X.tel = setInterval(() => { if (--n <= 0) { clearInterval(X.tel); if (v) speel(0); else wacht(); } else bord(soort, n); }, 1000);
 }
 function scherm(soort) {
-  X.stand = soort; film.pause(); clearInterval(X.tel); X.plaats = 12; X.s.updateRenderState({ layers: X.proj ? [X.quad, X.proj] : [X.quad] });
-  if (soort === "einde") { film.currentTime = 0; X.waar = 0; bord(soort); } else tel(soort);
+  X.stand = soort; film.pause(); clearInterval(X.tel); X.plaats = 12; X.s.updateRenderState({ layers: (soort === "einde" && X.echt ? [] : filmLagen()).concat(X.quad, X.proj || []) });
+  if (soort === "einde") { film.currentTime = X_BEELD.t; X.waar = 0; bord(soort); } else tel(soort);
 }
-function wacht() { X.waar = 0; film.currentTime = 0; scherm("wacht"); }
+function wacht() { X.waar = 0; film.currentTime = X_BEELD.t; scherm("wacht"); }
 function speel(vanaf) {
   if (!X.s || X.stand === "speel") return; clearInterval(X.tel); X.stand = "speel"; X.klok = 0; X.pauze = false; X.duw = performance.now() + 3000; spoor("start"); X.kijk = X.hoofd || 0; const h = X.kijk / 2;
   X.eq.transform = new XRRigidTransform({}, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
-  X.s.updateRenderState({ layers: [X.eq] }); G.ctx.resume(); film.currentTime = vanaf; film.play().catch(e => zeg("Afspelen lukt niet: " + e.message));
+  X.s.updateRenderState({ layers: filmLagen() }); G.ctx.resume(); film.currentTime = vanaf; film.play().catch(e => zeg("Afspelen lukt niet: " + e.message));
 }
 // ---- je eigen handen, doorschijnend
 const PINK = "index-finger middle-finger ring-finger pinky-finger".split(" "), BOT = [];
@@ -190,9 +198,17 @@ function tekenHanden(f, p) {
   }
   gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
+// ---- achter de film: een laag met de kleur van de linker- en rechterrand, zodat de naad achter je geen zwart lijntje geeft
+const rand = document.createElement("canvas"); rand.width = 64; rand.height = 256; const rx = rand.getContext("2d");
+function vulNaad(f, t) {
+  if (!X.naad || t < (X.naadT || 0)) return; X.naadT = t + 120; const w = film.videoWidth, h = film.videoHeight >= w ? film.videoHeight / 2 : film.videoHeight;
+  rx.globalAlpha = 1; rx.drawImage(film, 0, 0, 6, h, 0, 0, 64, 256); rx.globalAlpha = .5; rx.drawImage(film, w - 6, 0, 6, h, 0, 0, 64, 256);
+  const gl = X.gl, i = X.b.getSubImage(X.naad, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, rand); gl.bindTexture(gl.TEXTURE_2D, null);
+}
+const filmLagen = () => X.naad ? [X.naad, X.eq] : [X.eq];
 // ---- controller als reserve: stick links/rechts = 10 s spoelen, A of X = pauze, B of Y (1,5 s) of zijknop (1,5 s) = begin
 const uur = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-function toonTijd() { tekenBord(`${uur(film.currentTime)} van ${uur(film.duration)}`, film.paused ? "Pauze. A of X = verder" : "Stick = 10 seconden terug of vooruit"); X.klok = performance.now() + 1800; X.bordHoek = X.hoofd; X.s.updateRenderState({ layers: [X.eq, X.quad] }); }
+function toonTijd() { tekenBord(`${uur(film.currentTime)} van ${uur(film.duration)}`, film.paused ? "Pauze. A of X = verder" : "Stick = 10 seconden terug of vooruit"); X.klok = performance.now() + 1800; X.bordHoek = X.hoofd; X.s.updateRenderState({ layers: filmLagen().concat(X.quad) }); }
 function knoppen(s, t) {
   let stick = 0, a = false, b = false;
   for (const i of s.inputSources) if (i.gamepad) { const g = i.gamepad, v = g.axes.length > 2 ? g.axes[2] : g.axes[0] || 0; if (Math.abs(v) > Math.abs(stick)) stick = v; a = a || !!(g.buttons[4] && g.buttons[4].pressed); b = b || !!(g.buttons[5] && g.buttons[5].pressed); }
@@ -201,7 +217,7 @@ function knoppen(s, t) {
     if (film.paused && !film.ended && !X.pauze && !X.weg && t > (X.duw || 0)) { X.duw = t + 1000; spoor("vanzelf gestopt, opnieuw starten"); film.play().catch(e => spoor("play", e.name)); }
     if (Math.abs(stick) > .7) { if (t > (X.spoel || 0)) { X.spoel = t + 600; film.currentTime = Math.max(0, Math.min(film.duration - 1, film.currentTime + (stick > 0 ? 10 : -10))); toonTijd(); } } else X.spoel = 0;
     if (a && !X.aWas) { X.pauze = !film.paused; if (film.paused) film.play(); else film.pause(); toonTijd(); }
-    if (X.klok && t > X.klok && !film.paused) { X.klok = 0; s.updateRenderState({ layers: [X.eq] }); }
+    if (X.klok && t > X.klok && !film.paused) { X.klok = 0; s.updateRenderState({ layers: filmLagen() }); }
   }
   X.aWas = a;
 }
@@ -210,11 +226,15 @@ startKnop.addEventListener("click", async () => {
   startKnop.disabled = true;
   try {
     bouwGeluid(); G.ctx.resume(); film.play().then(() => { if (X.stand !== "speel") film.pause(); }).catch(() => {});   // geluid mag pas na een klik
-    const s = await navigator.xr.requestSession("immersive-vr", { requiredFeatures: ["layers"], optionalFeatures: ["hand-tracking"] }); X.s = s; X.stand = "wacht"; X.kan = 0;
+    const wil = { requiredFeatures: ["layers"], optionalFeatures: ["hand-tracking"] }; let s = null; X.echt = false;
+    if ($("kamer").checked) try { if (await navigator.xr.isSessionSupported("immersive-ar")) { s = await navigator.xr.requestSession("immersive-ar", wil); X.echt = s.environmentBlendMode !== "opaque"; } } catch (e) { s = null; spoor("geen camerabeeld", e.message); }   // camerabeeld achter de film; lukt dat niet, dan gewoon VR
+    if (!s) s = await navigator.xr.requestSession("immersive-vr", wil);
+    X.s = s; X.stand = "wacht"; X.kan = 0;
     const gl = X.gl = X.gl || document.createElement("canvas").getContext("webgl2", { xrCompatible: true }); await gl.makeXRCompatible();
     X.ruimte = await s.requestReferenceSpace("local"); X.b = new XRWebGLBinding(s, gl);
     X.quad = X.b.createQuadLayer({ space: X.ruimte, viewPixelWidth: 2048, viewPixelHeight: 1024, width: 1.3, height: .65, layout: "mono" });
     X.proj = null; try { if (!H.p) maakHanden(gl); X.proj = X.b.createProjectionLayer({ textureType: "texture", colorFormat: gl.RGBA8, depthFormat: gl.DEPTH_COMPONENT24 }); } catch (e) { console.warn("handen", e.message); }
+    X.naad = null; try { X.naad = X.b.createEquirectLayer({ space: X.ruimte, viewPixelWidth: 64, viewPixelHeight: 256, layout: "mono", radius: 0 }); } catch (e) { console.warn("naad", e.message); }
     X.eq = new XRMediaBinding(s).createEquirectLayer(film, { space: X.ruimte, layout: film.videoHeight >= film.videoWidth ? "stereo-top-bottom" : "mono", radius: 0 });
     s.addEventListener("select", () => { if (X.stand === "wacht") speel(0); else if (X.stand === "keuze") speel(Math.max(0, X.waar - 2)); });
     s.addEventListener("squeezestart", () => { X.knijp = setTimeout(() => wacht(), 1500); }); s.addEventListener("squeezeend", () => clearTimeout(X.knijp));   // zijknop 1,5 s vasthouden = terug naar begin
@@ -237,13 +257,14 @@ function beeld(t, f) {
     const q = p.transform.orientation, o = p.transform.position, m = mat(q); X.hoofd = Math.atan2(m[0][2], m[2][2]);
     if (X.stand !== "speel" || X.klok) {  // bord zoekt je blik op: eerst snel, daarna rustig volgen als je wegkijkt
       let d = X.hoofd - (X.bordHoek ?? X.hoofd); d = Math.atan2(Math.sin(d), Math.cos(d));
-      if (X.plaats > 0) { X.plaats--; X.bordHoek = X.hoofd; X.volg = false; } else { if (Math.abs(d) > .38) X.volg = true; if (Math.abs(d) < .04) X.volg = false; if (X.volg) X.bordHoek += d * .07; }
+      if (X.plaats > 0) { X.plaats--; X.bordHoek = X.hoofd; X.volg = false; if (X.stand !== "speel") { const z = X.hoofd / 2; X.eq.transform = new XRRigidTransform({}, { x: 0, y: Math.sin(z), z: 0, w: Math.cos(z) }); } } else { if (Math.abs(d) > .38) X.volg = true; if (Math.abs(d) < .04) X.volg = false; if (X.volg) X.bordHoek += d * .07; }
       const a = X.bordHoek, h = a / 2; X.quad.transform = new XRRigidTransform({ x: o.x - Math.sin(a) * 1.8, y: o.y, z: o.z - Math.cos(a) * 1.8 }, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
     }
     if (X.stand === "speel") { draaiGeluid(q); if (G.soort === "stereo" || X.frames++ % 20 === 0) meet(); }
   }
   if ((X.stand === "wacht" || X.stand === "keuze") && t - (X.laatst || 0) > 45) { X.laatst = t; const k = X.b1 + X.b2 + stand7(); if (k !== X.b3) { X.b3 = k; bord(X.b1, X.b2); } }
-  if (X.proj && p && X.stand !== "speel") try { tekenHanden(f, p); } catch (e) { console.warn("handen", e.message); X.proj = null; s.updateRenderState({ layers: [X.quad] }); }
-  if ((X.stand !== "speel" || X.klok) && (X.vers || X.quad.needsRedraw)) { const gl = X.gl, i = X.b.getSubImage(X.quad, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, doek); gl.bindTexture(gl.TEXTURE_2D, null); X.vers = false; }
+  if (X.stand === "speel" || X.stand !== "einde") try { vulNaad(f, t); } catch (e) { spoor("naad", e.message); X.naad = null; s.updateRenderState({ layers: filmLagen() }); }
+  if (X.proj && p && X.stand !== "speel") try { tekenHanden(f, p); } catch (e) { console.warn("handen", e.message); X.proj = null; s.updateRenderState({ layers: filmLagen().concat(X.quad) }); }
+  if ((X.stand !== "speel" || X.klok) && (X.vers || X.quad.needsRedraw)) { const gl = X.gl, i = X.b.getSubImage(X.quad, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, doek); gl.bindTexture(gl.TEXTURE_2D, null); X.vers = false; }
 }
 </script></body></html>
