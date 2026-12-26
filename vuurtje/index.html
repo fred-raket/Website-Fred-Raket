@@ -77,7 +77,7 @@ async function terug() {                 // eerder bewaarde film?
   try { const m = await map(), k = await (await (await m.getFileHandle("vuurtje.klaar")).getFile()).text(), f = await (await m.getFileHandle("vuurtje.mp4")).getFile(); if (f.size && String(f.size) === k) { eigen = true; bron(URL.createObjectURL(f), "uit de bril"); bewaard.textContent = "Film zit vast in de bril."; } } catch {}
 }
 // ---- de andere film, voor na deze film (dezelfde bril kan ze allebei bewaren)
-const MAKER = ["Jennah Kips", "Fred Raket"]; const TITEL = ["HET LAATSTE VUURTJE", "HULST ZWEEFT"], LINK = ["", ""];
+const TIP = "Kijk ook in de andere bril: de VR-film van Abel"; const MAKER = ["Jennah Kips", "Fred Raket"]; const TITEL = ["HET LAATSTE VUURTJE", "HULST ZWEEFT"], LINK = ["", ""];
 $("bestand2").addEventListener("change", e => { const f = e.target.files[0]; if (f) { LINK[1] = URL.createObjectURL(f); onthoud(f, "film", $("bewaard2")); } });
 async function terug2() { try { const m = await map(), k = await (await (await m.getFileHandle("film.klaar")).getFile()).text(), f = await (await m.getFileHandle("film.mp4")).getFile(); if (f.size && String(f.size) === k) { LINK[1] = URL.createObjectURL(f); $("bewaard2").textContent = '"Hulst zweeft" zit ook in de bril.'; } } catch {} }
 terug2();
@@ -149,7 +149,7 @@ function tekenBord(groot, klein, icoon) {
     if (k === 6) { const x = 624 + 420 - 1.9 * 100, y = 215 + 300 - 4, g = dx.createRadialGradient(x, y, 0, x, y, 95); g.addColorStop(0, "rgba(255,138,43,.95)"); g.addColorStop(.35, "rgba(255,138,43,.35)"); g.addColorStop(1, "rgba(255,138,43,0)"); dx.fillStyle = g; dx.fillRect(x - 95, y - 95, 190, 190); }
     dx.restore();
   }
-  dx.fillStyle = "#ff8a2b"; dx.font = `700 ${icoon ? 92 : 104}px system-ui,sans-serif`; dx.fillText(groot, 1024, icoon ? 905 : 710, 1900); dx.fillStyle = "#c9c3b8"; dx.font = "56px system-ui,sans-serif"; dx.fillText(klein, 1024, icoon ? 985 : 840, 1900); X.vers = true;
+  dx.fillStyle = "#ff8a2b"; dx.font = `700 ${icoon ? 92 : 104}px system-ui,sans-serif`; dx.fillText(groot, 1024, icoon ? 905 : 710, 1900); dx.fillStyle = "#c9c3b8"; dx.font = "56px system-ui,sans-serif"; dx.fillText(klein, 1024, icoon ? 985 : 840, 1900); if (X.b1 === "einde") { dx.fillStyle = "#f4efe6"; dx.font = "600 56px system-ui,sans-serif"; dx.fillText(TIP, 1024, 940, 1900); } X.vers = true;
 }
 const toegift = () => X.nr === 0 && !!LINK[1];
 function bord(soort, n) {
@@ -270,7 +270,8 @@ startKnop.addEventListener("click", async () => {
       spoor("bril", s.visibilityState);
       if (s.visibilityState !== "visible") { if (!X.weg) { X.weg = Date.now(); if (X.stand === "speel") X.waar = film.currentTime; } clearInterval(X.tel); if (X.stand !== "laden") film.pause(); return; }
       const lang = Date.now() - X.weg; X.weg = 0; G.ctx.resume(); if (X.stand === "laden") return;
-      if (X.stand === "speel" && lang < KORT) film.play().catch(() => {});
+      if (X.nr && X.stand !== "einde" && lang > 3000) wacht();   // bril af tijdens de tweede film: terug naar de eigen film
+      else if (X.stand === "speel" && lang < KORT) film.play().catch(() => {});
       else if ((X.stand === "speel" || X.stand === "keuze") && lang < LANG && X.waar > 5) scherm("keuze");
       else if (X.stand !== "einde" || lang > 3000) wacht(); else scherm("einde");
     });
