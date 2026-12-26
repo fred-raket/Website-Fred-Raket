@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Het laatste vuurtje</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#05070d;color:#f4efe6;font:20px/1.5 system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
+canvas#lucht{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:900px;width:100%}
+h1{font-size:clamp(40px,7.5vw,84px);line-height:1;letter-spacing:.04em;margin:0 0 .2em;font-weight:800;text-transform:uppercase}
+p{margin:.4em 0;color:#c9c3b8}
+button,label.kies{display:inline-block;border:0;border-radius:14px;font:inherit;cursor:pointer;padding:18px 32px;margin:12px 6px}
+#start{background:#ff8a2b;color:#1a0d00;font-size:40px;font-weight:800;padding:30px 90px}
+#start:disabled{background:#3b3f4a;color:#8d919c;cursor:default}
+#start:not(:disabled):hover{background:#ffa150}
+label.kies{background:#1d2433}label.kies:hover{background:#2a3448}
+button:focus-visible,label.kies:focus-within{outline:4px solid #fff}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#stand{min-height:1.6em;font-size:18px}
+.keus{font-size:18px;color:#c9c3b8}
+</style></head><body><canvas id="lucht"></canvas>
+<main>
+<h1>Het laatste vuurtje</h1>
+<p>Een 360 VR-film van Jennah Kips</p>
+<button id="start" disabled>Start</button>
+<p id="stand">Kies eerst de film.</p>
+<label class="kies">Kies de film<input id="bestand" type="file" accept="video/*,.mp4,.mov"></label>
+<p id="bewaard" class="keus"></p>
+<p class="keus"><label><input type="checkbox" id="vanzelf" checked> Vanzelf starten als iemand de bril opzet</label></p>
+</main>
+<video id="film" playsinline preload="auto" crossorigin="anonymous" hidden></video>
+<script>
+"use strict";
+const $ = i => document.getElementById(i), film = $("film"), stand = $("stand"), startKnop = $("start");
+const zeg = t => { stand.textContent = t; };
+const KORT = 5000, LANG = 60000, TEL = 8;  // bril af: tot 5 s gewoon verder, tot 60 s keuze (verder of opnieuw), langer = nieuwe bezoeker
+// ---- tijdens het testen: laat de Mac weten wat er gebeurt (op een gewoon webadres doet dit niets)
+const TEST = location.port === "8443";
+function spoor(...a) { if (!TEST) return; let b = 0; try { for (let i = 0; i < film.buffered.length; i++) if (film.buffered.end(i) > film.currentTime && film.buffered.start(i) <= film.currentTime + .1) b = film.buffered.end(i) - film.currentTime; } catch {} fetch("meld?" + encodeURIComponent([...a, "op " + film.currentTime.toFixed(1), "voorraad " + b.toFixed(1), film.paused ? "stil" : "loopt"].join(" | "))).catch(() => {}); }
+for (const n of ["waiting", "stalled", "playing", "pause", "ended", "error", "emptied"]) film.addEventListener(n, () => spoor(n, X && X.stand));
+// ---- sterren op de pagina
+{ const c = $("lucht"), x = c.getContext("2d"); const teken = () => { c.width = innerWidth; c.height = innerHeight; for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(255,250,240,${Math.random() ** 3})`; x.fillRect(Math.random() * c.width, Math.random() * c.height, 1.6, 1.6); } }; teken(); addEventListener("resize", teken); }
+// ---- film kiezen: van de bril zelf, of van de Mac tijdens het testen
+let klaar = false, vr = false;
+function bron(url, naam) { klaar = false; film.src = url; film.load(); zeg("Film laden: " + naam); }
+film.addEventListener("loadeddata", () => { klaar = true; zeg(`Klaar. ${film.videoWidth} x ${film.videoHeight}, ${Math.floor(film.duration / 60)}:${String(Math.floor(film.duration % 60)).padStart(2, "0")}`); knop(); });
+film.addEventListener("error", () => { klaar = false; knop(); zeg("Deze film kan de bril niet afspelen (" + (film.error && film.error.message || "fout") + ")"); });
+$("bestand").addEventListener("change", e => { const f = e.target.files[0]; if (f) { bron(URL.createObjectURL(f), f.name); onthoud(f); } });
+// ---- film en pagina in de bril bewaren: daarna werkt alles zonder Mac en zonder internet
+const bewaard = $("bewaard"); let eigen = false;
+const map = () => navigator.storage.getDirectory();
+async function onthoud(f) {
+  eigen = true;
+  try {
+    if (navigator.storage.persist) await navigator.storage.persist();
+    const e = await navigator.storage.estimate(), m = await map(); try { await m.removeEntry("vuurtje.klaar"); } catch {} try { await m.removeEntry("vuurtje.mp4"); } catch {}
+    if (e.quota - e.usage < f.size * 1.02) { bewaard.textContent = "Te weinig plaats om de film te bewaren. Kies hem na een herstart opnieuw."; return; }
+    const h = await m.getFileHandle("vuurtje.mp4", { create: true }), w = await h.createWritable(); const D = 32 * 1048576;
+    for (let i = 0; i < f.size; i += D) { await w.write(f.slice(i, i + D)); bewaard.textContent = `Film bewaren in de bril: ${Math.floor(Math.min(f.size, i + D) / f.size * 100)}%`; }
+    await w.close(); const k = await (await m.getFileHandle("vuurtje.klaar", { create: true })).createWritable(); await k.write(String(f.size)); await k.close();
+    bewaard.textContent = "Film zit vast in de bril. Je hoeft hem niet meer te kiezen.";
+  } catch (x) { bewaard.textContent = "Bewaren lukte niet (" + x.name + "). Kies de film na een herstart opnieuw."; }
+}
+async function terug() {                 // eerder bewaarde film?
+  try { const m = await map(), k = await (await (await m.getFileHandle("vuurtje.klaar")).getFile()).text(), f = await (await m.getFileHandle("vuurtje.mp4")).getFile(); if (f.size && String(f.size) === k) { eigen = true; bron(URL.createObjectURL(f), "uit de bril"); bewaard.textContent = "Film zit vast in de bril."; } } catch {}
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+function knop() { startKnop.disabled = !(klaar && vr); if (klaar && !vr) zeg("Open deze pagina in de browser van de bril (met https)."); }
+if (navigator.xr) navigator.xr.isSessionSupported("immersive-vr").then(j => { vr = j; knop(); }).catch(() => {});
+terug().then(() => { if (!eigen) return fetch("film.mp4", { method: "HEAD" }).then(r => { if (r.ok && !eigen) bron("film.mp4", "van de Mac"); }); }).catch(() => {});
+// ---- 3D-geluid: AmbiX eerste orde (W,Y,Z,X) naar koptelefoon
+const G = { ctx: null };
+function bouwGeluid() {
+  if (G.ctx) return;
+  const c = G.ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
+  const src = c.createMediaElementSource(film), uit = c.createGain(); uit.gain.value = 0; const st = c.createGain(), sm = c.createChannelMerger(2); st.connect(c.destination); G.d3 = uit; G.st = st; G.soort = "stereo";   // begint als stereo, schakelt om zodra er 4 kanalen blijken te zijn
+  const rem = c.createDynamicsCompressor(); rem.threshold.value = -3; rem.ratio.value = 12; rem.knee.value = 2; uit.connect(rem); rem.connect(c.destination);
+  const split = G.split = c.createChannelSplitter(4); src.connect(split); split.connect(sm, 0, 0); split.connect(sm, 1, 1); sm.connect(st);
+  G.meet = [0, 1, 2, 3].map(k => { const a = c.createAnalyser(); a.fftSize = 2048; split.connect(a, k); return a; }); G.top = [0, 0, 0, 0];
+  const as = [0, 1, 2].map(() => c.createGain());
+  G.m = [0, 1, 2].map(r => [1, 2, 3].map(k => { const g = c.createGain(); g.gain.value = 0; split.connect(g, k); g.connect(as[r]); return g; }));
+  const plek = []; for (let a = 0; a < 360; a += 45) plek.push([a, 0]); for (let a = 45; a < 360; a += 90) plek.push([a, 45], [a, -40]);
+  const n = plek.length;
+  for (const [a, e] of plek) {
+    const A = a * Math.PI / 180, E = e * Math.PI / 180, u = [Math.sin(A) * Math.cos(E), Math.sin(E), -Math.cos(A) * Math.cos(E)];
+    const p = c.createPanner(); p.panningModel = "HRTF"; p.distanceModel = "linear"; p.rolloffFactor = 0; p.positionX.value = u[0]; p.positionY.value = u[1]; p.positionZ.value = u[2];
+    const s = c.createGain(); s.channelCount = 1; s.channelCountMode = "explicit";
+    const w = c.createGain(); w.gain.value = 1 / n; split.connect(w, 0); w.connect(s);
+    for (let i = 0; i < 3; i++) { const g = c.createGain(); g.gain.value = 1.7 * u[i] / n; as[i].connect(g); g.connect(s); }
+    s.connect(p); p.connect(uit);
+  }
+}
+const mat = q => { const { x, y, z, w } = q; return [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]; };
+function draaiGeluid(q) {                // geluid blijft op zijn plaats in de film als je je hoofd draait
+  const H = mat(q), c = Math.cos(X.kijk), s = Math.sin(X.kijk), F = [[c, 0, s], [0, 1, 0], [-s, 0, c]], t = G.ctx.currentTime;
+  for (let r = 0; r < 3; r++) { const M = [0, 1, 2].map(k => H[0][r] * F[0][k] + H[1][r] * F[1][k] + H[2][r] * F[2][k]), v = [-M[0], M[1], -M[2]]; for (let k = 0; k < 3; k++) G.m[r][k].gain.setTargetAtTime(v[k], t, .012); }
+}
+const buf = new Float32Array(2048);
+function meet() { G.meet.forEach((a, k) => { a.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; G.top[k] = Math.max(G.top[k], Math.sqrt(s / buf.length)); });
+  if (G.soort === "stereo" && Math.max(G.top[2], G.top[3]) > 1e-5) { G.soort = "3d"; const t = G.ctx.currentTime; G.d3.gain.setTargetAtTime(2.2, t, .01); G.st.gain.setTargetAtTime(0, t, .01); } }
+const verslag = () => G.top && Math.max(...G.top) > 1e-4 ? (G.soort === "3d" ? "3D-geluid, goed" : "Stereogeluid, goed") + " (" + G.top.map(v => v.toFixed(3)).join(" ") + ")" : "geen geluid gemeten";
+// ---- in de bril
+var X = { s: null, stand: "wacht", kijk: 0, tekst: "", weg: 0, plaats: 12, waar: 0, frames: 0 };
+const doek = document.createElement("canvas"); doek.width = 2048; doek.height = 1024; const dx = doek.getContext("2d");
+const ster = Array.from({ length: 260 }, () => [Math.random() * 2048, Math.random() * 1024, Math.random() * 2.4, Math.random()]);
+const [glas, vul] = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = 760; c.height = 640; return c; }), hx = glas.getContext("2d"), vx = vul.getContext("2d");
+const HAND = [];                         // 7 standen, elk maar een keer getekend
+const stand7 = () => { const f = performance.now() / 1800 % 1, q = f < .35 ? 0 : f < .5 ? (f - .35) / .15 : f < .85 ? 1 : 1 - (f - .85) / .15; return Math.round(q * q * (3 - 2 * q) * 6); };
+function hand(k) {
+  if (HAND[k]) return HAND[k]; const dicht = k / 6;
+                    // voorbeeldhand van glas: duim en wijsvinger gaan samen (0 open, 1 dicht)
+  const o = 1 - dicht, lijnen = [[[56, 34], [74, -40], [70, -100], 34], [[30, 30], [40, -56], [30, -122], 36], [[2, 28], [4, -58], [-12, -116], 37], [[-22, 30], [-60, -50 - 22 * o], [-94, -14 - 62 * o], 37], [[-4, 96], [-66, 88 + 8 * o], [-99, 6 + 32 * o], 40]];
+  const vorm = (c, d, kleur) => { c.strokeStyle = c.fillStyle = kleur; c.lineCap = c.lineJoin = "round"; for (const [a, b, e, w] of lijnen) { c.lineWidth = w + d; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...e); c.stroke(); } c.lineWidth = d + 64; c.beginPath(); c.moveTo(4, 50); c.lineTo(34, 50); c.lineTo(30, 92); c.lineTo(8, 92); c.closePath(); c.stroke(); c.fill(); c.lineWidth = 62 + d; c.beginPath(); c.moveTo(18, 92); c.lineTo(22, 150); c.stroke(); };
+  for (const c of [hx, vx]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 760, 640); c.setTransform(1.9, 0, 0, 1.9, 420, 300); }
+  vorm(hx, 0, "#fff"); hx.globalCompositeOperation = "destination-out"; hx.filter = "blur(5px)"; vorm(hx, -9, "#000"); hx.filter = "none"; hx.globalCompositeOperation = "source-over";   // rand die naar binnen vervaagt
+  vorm(vx, 0, "#8fa3c8");
+  const c = document.createElement("canvas"); c.width = 760; c.height = 640; const y = c.getContext("2d"); y.globalAlpha = .2; y.drawImage(vul, 0, 0); y.globalAlpha = .8; y.drawImage(glas, 0, 0); return HAND[k] = c;
+}
+function tekenBord(groot, klein, icoon) {
+  dx.globalAlpha = 1; dx.fillStyle = "#05070d"; dx.fillRect(0, 0, 2048, 1024); dx.fillStyle = "#fffaf0"; for (const [x, y, d, a] of ster) { dx.globalAlpha = a; dx.fillRect(x, y, d, d); } dx.globalAlpha = 1;
+  dx.textAlign = "center"; dx.fillStyle = "#f4efe6"; dx.font = `800 ${icoon ? 130 : 160}px system-ui,sans-serif`; dx.fillText("HET LAATSTE VUURTJE", 1024, icoon ? 200 : 420, 1900);
+  if (icoon) {
+    const k = stand7(); dx.drawImage(hand(k), 624, 215);
+    if (k === 6) { const x = 624 + 420 - 1.9 * 100, y = 215 + 300 - 4, g = dx.createRadialGradient(x, y, 0, x, y, 95); g.addColorStop(0, "rgba(255,138,43,.95)"); g.addColorStop(.35, "rgba(255,138,43,.35)"); g.addColorStop(1, "rgba(255,138,43,0)"); dx.fillStyle = g; dx.fillRect(x - 95, y - 95, 190, 190); }
+  }
+  dx.fillStyle = "#ff8a2b"; dx.font = `700 ${icoon ? 92 : 104}px system-ui,sans-serif`; dx.fillText(groot, 1024, icoon ? 905 : 660, 1900); dx.fillStyle = "#c9c3b8"; dx.font = "56px system-ui,sans-serif"; dx.fillText(klein, 1024, icoon ? 985 : 800, 1900); X.vers = true;
+}
+function bord(soort, n) {
+  X.b1 = soort; X.b2 = n; const v = $("vanzelf").checked;
+  if (soort === "einde") tekenBord("Bedankt voor het kijken", "Je mag de bril afzetten");
+  else if (soort === "keuze") tekenBord("Was je al aan het kijken? Knijp", v ? `Dan gaat de film verder. Anders begint hij opnieuw over ${n}` : `Dan gaat de film verder. Nieuw hier? Wacht nog ${n}`, true);
+  else if (v) tekenBord("De film begint over " + n, "Of knijp met duim en wijsvinger om meteen te starten", true);
+  else tekenBord("Knijp om te starten", "Duim en wijsvinger tegen elkaar. Kijk recht vooruit.", true);
+}
+function tel(soort) {                    // aftellen op het scherm, daarna van voor af aan
+  clearInterval(X.tel); let n = TEL; bord(soort, n); const v = $("vanzelf").checked; if (!v && soort !== "keuze") return;
+  X.tel = setInterval(() => { if (--n <= 0) { clearInterval(X.tel); if (v) speel(0); else wacht(); } else bord(soort, n); }, 1000);
+}
+function scherm(soort) {
+  X.stand = soort; film.pause(); clearInterval(X.tel); X.plaats = 12; X.s.updateRenderState({ layers: X.proj ? [X.quad, X.proj] : [X.quad] });
+  if (soort === "einde") { film.currentTime = 0; X.waar = 0; bord(soort); } else tel(soort);
+}
+function wacht() { X.waar = 0; film.currentTime = 0; scherm("wacht"); }
+function speel(vanaf) {
+  if (!X.s || X.stand === "speel") return; clearInterval(X.tel); X.stand = "speel"; X.klok = 0; X.pauze = false; X.duw = performance.now() + 3000; spoor("start"); X.kijk = X.hoofd || 0; const h = X.kijk / 2;
+  X.eq.transform = new XRRigidTransform({}, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
+  X.s.updateRenderState({ layers: [X.eq] }); G.ctx.resume(); film.currentTime = vanaf; film.play().catch(e => zeg("Afspelen lukt niet: " + e.message));
+}
+// ---- je eigen handen, doorschijnend
+const PINK = "index-finger middle-finger ring-finger pinky-finger".split(" "), BOT = [];
+{ const D = ["thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal", "thumb-tip"]; BOT.push(["wrist", D[0], 1.1]); for (let i = 0; i < 3; i++) BOT.push([D[i], D[i + 1], 1]);
+  for (const v of PINK) { const L = ["metacarpal", "phalanx-proximal", "phalanx-intermediate", "phalanx-distal", "tip"].map(x => v + "-" + x); BOT.push(["wrist", L[0], 1.05], [L[0], L[1], 1.25]); for (let i = 1; i < 4; i++) BOT.push([L[i], L[i + 1], 1]); }
+  for (let i = 0; i < 3; i++) BOT.push([PINK[i] + "-phalanx-proximal", PINK[i + 1] + "-phalanx-proximal", .95], [PINK[i] + "-metacarpal", PINK[i + 1] + "-metacarpal", 1.1], [PINK[i] + "-metacarpal", PINK[i + 1] + "-phalanx-proximal", 1.1]);
+  BOT.push(["thumb-phalanx-proximal", "index-finger-phalanx-proximal", .75], ["thumb-metacarpal", "index-finger-phalanx-proximal", 1]); }
+const H = {};
+function maakHanden(gl) {
+  const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
+  const p = H.p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+layout(location=0) in vec4 v; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in float g; uniform mat4 P, V; uniform vec3 oog; out vec3 n, k; out float gl;
+void main(){ vec3 z=b.xyz-a.xyz; float l=length(z); z=l>1e-5?z/l:vec3(0,0,1); vec3 x=normalize(cross(abs(z.y)<.9?vec3(0,1,0):vec3(1,0,0),z)), y=cross(z,x);
+n=x*v.x+y*v.y+z*v.z; vec3 w=mix(a.xyz,b.xyz,v.w)+n*mix(a.w,b.w,v.w); k=oog-w; gl=g*v.w; gl_Position=P*V*vec4(w,1); }`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision mediump float; in vec3 n, k; in float gl; out vec4 c;
+void main(){ float f=1.-abs(dot(normalize(n),normalize(k))); float r=f*f; vec3 kleur=mix(vec3(.56,.64,.78),vec3(1.),r); float a=.22+.62*r; kleur=mix(kleur,vec3(1.,.54,.17),gl*.85); a=max(a,gl*.75); c=vec4(kleur*a,a); }`));
+  gl.linkProgram(p); H.u = ["P", "V", "oog"].map(x => gl.getUniformLocation(p, x));
+  const v = [], ix = [], N = 16, M = 5, R = 2 * M + 2; for (let i = 0; i < R; i++) { const e = i <= M, h = (e ? i / M - 1 : (i - M - 1) / M) * Math.PI / 2; for (let j = 0; j <= N; j++) { const q = j / N * 2 * Math.PI; v.push(Math.cos(h) * Math.cos(q), Math.cos(h) * Math.sin(q), Math.sin(h), e ? 0 : 1); if (i && j) { const a = i * (N + 1) + j; ix.push(a, a - 1, a - N - 1, a - 1, a - N - 2, a - N - 1); } } }
+  H.n = ix.length; H.vao = gl.createVertexArray(); gl.bindVertexArray(H.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+  H.data = new Float32Array(BOT.length * 9); H.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, H.b); gl.bufferData(gl.ARRAY_BUFFER, H.data.byteLength, gl.DYNAMIC_DRAW);
+  [[1, 4, 0], [2, 4, 16], [3, 1, 32]].forEach(([l, k, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 36, o); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); H.fb = gl.createFramebuffer(); H.gl = gl;
+}
+function leesHanden(f) {                 // plaats van alle kootjes
+  const uit = []; for (const i of f.session.inputSources) if (i.hand) {
+    const J = {}; let ok = true; for (const [naam, sp] of i.hand) { const q = f.getJointPose(sp, X.ruimte); if (!q) { ok = false; break; } const o = q.transform.position; J[naam] = [o.x, o.y, o.z, q.radius || .008]; } if (!ok || !J.wrist) continue;
+    const a = J["thumb-tip"], b = J["index-finger-tip"], d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), g = Math.max(0, Math.min(1, (.05 - d) / .035)); uit.push([J, g]); } return uit;
+}
+function tekenHanden(f, p) {
+  const gl = H.gl, handen = leesHanden(f); gl.bindFramebuffer(gl.FRAMEBUFFER, H.fb);
+  for (const v of p.views) {
+    const i = X.b.getViewSubImage(X.proj, v), w = i.viewport; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, i.colorTexture, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, i.depthStencilTexture, 0);
+    gl.viewport(w.x, w.y, w.width, w.height); gl.enable(gl.SCISSOR_TEST); gl.scissor(w.x, w.y, w.width, w.height); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!handen.length) continue;
+    gl.useProgram(H.p); gl.uniformMatrix4fv(H.u[0], false, v.projectionMatrix); gl.uniformMatrix4fv(H.u[1], false, v.transform.inverse.matrix); const o = v.transform.position; gl.uniform3f(H.u[2], o.x, o.y, o.z); gl.bindVertexArray(H.vao); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    for (const [J, g] of handen) {
+      BOT.forEach(([a, b, m], k) => { const A = J[a], B = J[b]; H.data.set([A[0], A[1], A[2], A[3] * m, B[0], B[1], B[2], B[3] * m, b === "thumb-tip" || b === "index-finger-tip" ? g : 0], k * 9); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, H.data); gl.disable(gl.BLEND); gl.colorMask(false, false, false, false); gl.drawElementsInstanced(gl.TRIANGLES, H.n, gl.UNSIGNED_SHORT, 0, BOT.length);
+      gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawElementsInstanced(gl.TRIANGLES, H.n, gl.UNSIGNED_SHORT, 0, BOT.length);
+    }
+    gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+  }
+  gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+// ---- controller als reserve: stick links/rechts = 10 s spoelen, A of X = pauze, B of Y (1,5 s) of zijknop (1,5 s) = begin
+const uur = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function toonTijd() { tekenBord(`${uur(film.currentTime)} van ${uur(film.duration)}`, film.paused ? "Pauze. A of X = verder" : "Stick = 10 seconden terug of vooruit"); X.klok = performance.now() + 1800; X.bordHoek = X.hoofd; X.s.updateRenderState({ layers: [X.eq, X.quad] }); }
+function knoppen(s, t) {
+  let stick = 0, a = false, b = false;
+  for (const i of s.inputSources) if (i.gamepad) { const g = i.gamepad, v = g.axes.length > 2 ? g.axes[2] : g.axes[0] || 0; if (Math.abs(v) > Math.abs(stick)) stick = v; a = a || !!(g.buttons[4] && g.buttons[4].pressed); b = b || !!(g.buttons[5] && g.buttons[5].pressed); }
+  if (b) { X.bSinds ??= t; if (t - X.bSinds > 1500) { X.bSinds = Infinity; wacht(); return; } } else X.bSinds = undefined;
+  if (X.stand === "speel") {
+    if (film.paused && !film.ended && !X.pauze && !X.weg && t > (X.duw || 0)) { X.duw = t + 1000; spoor("vanzelf gestopt, opnieuw starten"); film.play().catch(e => spoor("play", e.name)); }
+    if (Math.abs(stick) > .7) { if (t > (X.spoel || 0)) { X.spoel = t + 600; film.currentTime = Math.max(0, Math.min(film.duration - 1, film.currentTime + (stick > 0 ? 10 : -10))); toonTijd(); } } else X.spoel = 0;
+    if (a && !X.aWas) { X.pauze = !film.paused; if (film.paused) film.play(); else film.pause(); toonTijd(); }
+    if (X.klok && t > X.klok && !film.paused) { X.klok = 0; s.updateRenderState({ layers: [X.eq] }); }
+  }
+  X.aWas = a;
+}
+film.addEventListener("ended", () => { if (X.s) scherm("einde"); });
+startKnop.addEventListener("click", async () => {
+  startKnop.disabled = true;
+  try {
+    bouwGeluid(); G.ctx.resume(); film.play().then(() => { if (X.stand !== "speel") film.pause(); }).catch(() => {});   // geluid mag pas na een klik
+    const s = await navigator.xr.requestSession("immersive-vr", { requiredFeatures: ["layers"], optionalFeatures: ["hand-tracking"] }); X.s = s; X.stand = "wacht"; X.kan = 0;
+    const gl = X.gl = X.gl || document.createElement("canvas").getContext("webgl2", { xrCompatible: true }); await gl.makeXRCompatible();
+    X.ruimte = await s.requestReferenceSpace("local"); X.b = new XRWebGLBinding(s, gl);
+    X.quad = X.b.createQuadLayer({ space: X.ruimte, viewPixelWidth: 2048, viewPixelHeight: 1024, width: 1.3, height: .65, layout: "mono" });
+    X.proj = null; try { if (!H.p) maakHanden(gl); X.proj = X.b.createProjectionLayer({ textureType: "texture", colorFormat: gl.RGBA8, depthFormat: gl.DEPTH_COMPONENT24 }); } catch (e) { console.warn("handen", e.message); }
+    X.eq = new XRMediaBinding(s).createEquirectLayer(film, { space: X.ruimte, layout: film.videoHeight >= film.videoWidth ? "stereo-top-bottom" : "mono", radius: 0 });
+    s.addEventListener("select", () => { if (X.stand === "wacht") speel(0); else if (X.stand === "keuze") speel(Math.max(0, X.waar - 2)); });
+    s.addEventListener("squeezestart", () => { X.knijp = setTimeout(() => wacht(), 1500); }); s.addEventListener("squeezeend", () => clearTimeout(X.knijp));   // zijknop 1,5 s vasthouden = terug naar begin
+    s.addEventListener("visibilitychange", () => {
+      spoor("bril", s.visibilityState);
+      if (s.visibilityState !== "visible") { if (!X.weg) { X.weg = Date.now(); if (X.stand === "speel") X.waar = film.currentTime; } clearInterval(X.tel); film.pause(); return; }
+      const lang = Date.now() - X.weg; X.weg = 0; G.ctx.resume();
+      if (X.stand === "speel" && lang < KORT) film.play().catch(() => {});
+      else if ((X.stand === "speel" || X.stand === "keuze") && lang < LANG && X.waar > 5) scherm("keuze");
+      else if (X.stand !== "einde" || lang > 3000) wacht();
+    });
+    s.addEventListener("end", () => { film.pause(); clearInterval(X.tel); X.s = null; X.stand = "wacht"; startKnop.disabled = false; spoor("uit VR", verslag(), kwaliteit()); zeg("Laatste keer: " + verslag() + kwaliteit()); });
+    wacht(); s.requestAnimationFrame(beeld);
+  } catch (e) { zeg("Starten lukt niet: " + e.message); startKnop.disabled = false; if (X.s) X.s.end().catch(() => {}); }
+});
+const kwaliteit = () => { const q = film.getVideoPlaybackQuality && film.getVideoPlaybackQuality(); return q ? `, beelden overgeslagen: ${q.droppedVideoFrames} van ${q.totalVideoFrames}` : ""; };
+function beeld(t, f) {
+  const s = f.session; s.requestAnimationFrame(beeld); knoppen(s, performance.now()); const p = f.getViewerPose(X.ruimte);
+  if (p) {
+    const q = p.transform.orientation, o = p.transform.position, m = mat(q); X.hoofd = Math.atan2(m[0][2], m[2][2]);
+    if (X.stand !== "speel" || X.klok) {  // bord zoekt je blik op: eerst snel, daarna rustig volgen als je wegkijkt
+      let d = X.hoofd - (X.bordHoek ?? X.hoofd); d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (X.plaats > 0) { X.plaats--; X.bordHoek = X.hoofd; X.volg = false; } else { if (Math.abs(d) > .38) X.volg = true; if (Math.abs(d) < .04) X.volg = false; if (X.volg) X.bordHoek += d * .07; }
+      const a = X.bordHoek, h = a / 2; X.quad.transform = new XRRigidTransform({ x: o.x - Math.sin(a) * 1.8, y: o.y, z: o.z - Math.cos(a) * 1.8 }, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
+    }
+    if (X.stand === "speel") { draaiGeluid(q); if (G.soort === "stereo" || X.frames++ % 20 === 0) meet(); }
+  }
+  if ((X.stand === "wacht" || X.stand === "keuze") && t - (X.laatst || 0) > 45) { X.laatst = t; const k = X.b1 + X.b2 + stand7(); if (k !== X.b3) { X.b3 = k; bord(X.b1, X.b2); } }
+  if (X.proj && p && X.stand !== "speel") try { tekenHanden(f, p); } catch (e) { console.warn("handen", e.message); X.proj = null; s.updateRenderState({ layers: [X.quad] }); }
+  if ((X.stand !== "speel" || X.klok) && (X.vers || X.quad.needsRedraw)) { const gl = X.gl, i = X.b.getSubImage(X.quad, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, doek); gl.bindTexture(gl.TEXTURE_2D, null); X.vers = false; }
+}
+</script></body></html>
