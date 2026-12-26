@@ -17,6 +17,7 @@ label.kies{background:#1d2433}label.kies:hover{background:#2a3448}
 button:focus-visible,label.kies:focus-within{outline:4px solid #fff}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #stand{min-height:1.6em;font-size:18px}
+label.klein{font-size:17px;padding:12px 22px}
 .keus{font-size:18px;color:#c9c3b8}
 </style></head><body><canvas id="lucht"></canvas>
 <main>
@@ -26,6 +27,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <p id="stand">Kies eerst de film.</p>
 <label class="kies">Kies de film<input id="bestand" type="file" accept="video/*,.mp4,.mov"></label>
 <p id="bewaard" class="keus"></p>
+<label class="kies klein">Kies ook "Het laatste vuurtje", voor na de film<input id="bestand2" type="file" accept="video/*,.mp4,.mov"></label>
+<p id="bewaard2" class="keus"></p>
 <p class="keus"><label><input type="checkbox" id="vanzelf" checked> Vanzelf starten als iemand de bril opzet</label></p>
 <p class="keus"><label><input type="checkbox" id="kamer" checked> Na de film de echte kamer tonen</label></p>
 </main>
@@ -34,7 +37,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 "use strict";
 const $ = i => document.getElementById(i), film = $("film"), stand = $("stand"), startKnop = $("start");
 const zeg = t => { stand.textContent = t; };
-const KORT = 5000, LANG = 60000, TEL = 8;  // bril af: tot 5 s gewoon verder, tot 60 s keuze (verder of opnieuw), langer = nieuwe bezoeker
+const KORT = 10000, LANG = 60000, TEL = 8;  // bril af: tot 10 s gewoon verder, tot 60 s keuze (verder of opnieuw), langer = nieuwe bezoeker
 // ---- tijdens het testen: laat de Mac weten wat er gebeurt (op een gewoon webadres doet dit niets)
 const TEST = location.port === "8443";
 function spoor(...a) { if (!TEST) return; let b = 0; try { for (let i = 0; i < film.buffered.length; i++) if (film.buffered.end(i) > film.currentTime && film.buffered.start(i) <= film.currentTime + .1) b = film.buffered.end(i) - film.currentTime; } catch {} fetch("meld?" + encodeURIComponent([...a, "op " + film.currentTime.toFixed(1), "voorraad " + b.toFixed(1), film.paused ? "stil" : "loopt"].join(" | "))).catch(() => {}); }
@@ -43,27 +46,38 @@ for (const n of ["waiting", "stalled", "playing", "pause", "ended", "error", "em
 { const c = $("lucht"), x = c.getContext("2d"); const teken = () => { c.width = innerWidth; c.height = innerHeight; for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(255,250,240,${Math.random() ** 3})`; x.fillRect(Math.random() * c.width, Math.random() * c.height, 1.6, 1.6); } }; teken(); addEventListener("resize", teken); }
 // ---- film kiezen: van de bril zelf, of van de Mac tijdens het testen
 let klaar = false, vr = false;
-function bron(url, naam) { klaar = false; film.src = url; film.load(); zeg("Film laden: " + naam); }
+function bron(url, naam) { LINK[0] = url; klaar = false; film.src = url; film.load(); zeg("Film laden: " + naam); }
 film.addEventListener("loadeddata", () => { klaar = true; zeg(`Klaar. ${film.videoWidth} x ${film.videoHeight}, ${Math.floor(film.duration / 60)}:${String(Math.floor(film.duration % 60)).padStart(2, "0")}`); knop(); });
 film.addEventListener("error", () => { klaar = false; knop(); zeg("Deze film kan de bril niet afspelen (" + (film.error && film.error.message || "fout") + ")"); });
 $("bestand").addEventListener("change", e => { const f = e.target.files[0]; if (f) { bron(URL.createObjectURL(f), f.name); onthoud(f); } });
 // ---- film en pagina in de bril bewaren: daarna werkt alles zonder Mac en zonder internet
 const bewaard = $("bewaard"); let eigen = false;
 const map = () => navigator.storage.getDirectory();
-async function onthoud(f) {
-  eigen = true;
+async function onthoud(f, naam = "film", bewaard = $("bewaard")) {
+  if (naam === "film") eigen = true;
   try {
     if (navigator.storage.persist) await navigator.storage.persist();
-    const e = await navigator.storage.estimate(), m = await map(); try { await m.removeEntry("film.klaar"); } catch {} try { await m.removeEntry("film.mp4"); } catch {}
+    const e = await navigator.storage.estimate(), m = await map(); try { await m.removeEntry(naam + ".klaar"); } catch {} try { await m.removeEntry(naam + ".mp4"); } catch {}
     if (e.quota - e.usage < f.size * 1.02) { bewaard.textContent = "Te weinig plaats om de film te bewaren. Kies hem na een herstart opnieuw."; return; }
-    const h = await m.getFileHandle("film.mp4", { create: true }), w = await h.createWritable(); const D = 32 * 1048576;
+    const h = await m.getFileHandle(naam + ".mp4", { create: true }), w = await h.createWritable(); const D = 32 * 1048576;
     for (let i = 0; i < f.size; i += D) { await w.write(f.slice(i, i + D)); bewaard.textContent = `Film bewaren in de bril: ${Math.floor(Math.min(f.size, i + D) / f.size * 100)}%`; }
-    await w.close(); const k = await (await m.getFileHandle("film.klaar", { create: true })).createWritable(); await k.write(String(f.size)); await k.close();
+    await w.close(); const k = await (await m.getFileHandle(naam + ".klaar", { create: true })).createWritable(); await k.write(String(f.size)); await k.close();
     bewaard.textContent = "Film zit vast in de bril. Je hoeft hem niet meer te kiezen.";
   } catch (x) { bewaard.textContent = "Bewaren lukte niet (" + x.name + "). Kies de film na een herstart opnieuw."; }
 }
 async function terug() {                 // eerder bewaarde film?
   try { const m = await map(), k = await (await (await m.getFileHandle("film.klaar")).getFile()).text(), f = await (await m.getFileHandle("film.mp4")).getFile(); if (f.size && String(f.size) === k) { eigen = true; bron(URL.createObjectURL(f), "uit de bril"); bewaard.textContent = "Film zit vast in de bril."; } } catch {}
+}
+// ---- de andere film, voor na deze film (dezelfde bril kan ze allebei bewaren)
+const MAKER = ["Fred Raket", "Jennah Kips"]; const TITEL = ["HULST ZWEEFT", "HET LAATSTE VUURTJE"], LINK = ["", ""];
+$("bestand2").addEventListener("change", e => { const f = e.target.files[0]; if (f) { LINK[1] = URL.createObjectURL(f); onthoud(f, "vuurtje", $("bewaard2")); } });
+async function terug2() { try { const m = await map(), k = await (await (await m.getFileHandle("vuurtje.klaar")).getFile()).text(), f = await (await m.getFileHandle("vuurtje.mp4")).getFile(); if (f.size && String(f.size) === k) { LINK[1] = URL.createObjectURL(f); $("bewaard2").textContent = '"Het laatste vuurtje" zit ook in de bril.'; } } catch {} }
+terug2();
+async function laad(k) {                 // van film wisselen in de bril
+  X.stand = "laden"; clearInterval(X.tel); film.pause(); klaar = false; X.nr = k; film.src = LINK[k]; film.load(); const t = performance.now();
+  while (!klaar) { if (film.error || performance.now() - t > 15000) { X.nr = 0; throw Error("laden lukt niet"); } await new Promise(w => setTimeout(w, 50)); }
+  G.top = [0, 0, 0, 0]; G.soort = "stereo"; const c = G.ctx.currentTime; for (const [g, w] of [[G.d3, 0], [G.st, 1]]) { g.gain.cancelScheduledValues(c); g.gain.setValueAtTime(w, c); }
+  if (!X.s) return; const oud = X.eq; X.eq = maakFilmlaag(); if (oud.destroy) setTimeout(() => { try { oud.destroy(); } catch {} }, 500);
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 function knop() { startKnop.disabled = !(klaar && vr); if (klaar && !vr) zeg("Open deze pagina in de browser van de bril (met https)."); }
@@ -74,9 +88,9 @@ const G = { ctx: null };
 function bouwGeluid() {
   if (G.ctx) return;
   const c = G.ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
-  const src = c.createMediaElementSource(film), uit = c.createGain(); uit.gain.value = 2.2;
+  const src = c.createMediaElementSource(film), uit = c.createGain(); uit.gain.value = 0; const st = c.createGain(), sm = c.createChannelMerger(2); st.connect(c.destination); G.d3 = uit; G.st = st; G.soort = "stereo";   // begint als stereo, schakelt om zodra er 4 kanalen blijken te zijn
   const rem = c.createDynamicsCompressor(); rem.threshold.value = -3; rem.ratio.value = 12; rem.knee.value = 2; uit.connect(rem); rem.connect(c.destination);
-  const split = G.split = c.createChannelSplitter(4); src.connect(split);
+  const split = G.split = c.createChannelSplitter(4); src.connect(split); split.connect(sm, 0, 0); split.connect(sm, 1, 1); sm.connect(st);
   G.meet = [0, 1, 2, 3].map(k => { const a = c.createAnalyser(); a.fftSize = 2048; split.connect(a, k); return a; }); G.top = [0, 0, 0, 0];
   const as = [0, 1, 2].map(() => c.createGain());
   G.m = [0, 1, 2].map(r => [1, 2, 3].map(k => { const g = c.createGain(); g.gain.value = 0; split.connect(g, k); g.connect(as[r]); return g; }));
@@ -97,10 +111,12 @@ function draaiGeluid(q) {                // geluid blijft op zijn plaats in de f
   for (let r = 0; r < 3; r++) { const M = [0, 1, 2].map(k => H[0][r] * F[0][k] + H[1][r] * F[1][k] + H[2][r] * F[2][k]), v = [-M[0], M[1], -M[2]]; for (let k = 0; k < 3; k++) G.m[r][k].gain.setTargetAtTime(v[k], t, .012); }
 }
 const buf = new Float32Array(2048);
-function meet() { G.meet.forEach((a, k) => { a.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; G.top[k] = Math.max(G.top[k], Math.sqrt(s / buf.length)); }); }
-const verslag = () => G.top && G.top[0] > 1e-4 ? (Math.max(G.top[2], G.top[3]) > 1e-5 ? "3D-geluid: 4 kanalen, goed" : "Let op: het geluid komt niet in 4 kanalen binnen") + " (" + G.top.map(v => v.toFixed(3)).join(" ") + ")" : "geen geluid gemeten";
+function meet() { G.meet.forEach((a, k) => { a.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; G.top[k] = Math.max(G.top[k], Math.sqrt(s / buf.length)); });
+  if (G.soort === "stereo" && Math.max(G.top[2], G.top[3]) > 1e-5) { G.soort = "3d"; const t = G.ctx.currentTime; G.d3.gain.setTargetAtTime(2.2, t, .01); G.st.gain.setTargetAtTime(0, t, .01); } }
+const verslag = () => G.top && Math.max(...G.top) > 1e-4 ? (G.soort === "3d" ? "3D-geluid, goed" : "Stereogeluid, goed") + " (" + G.top.map(v => v.toFixed(3)).join(" ") + ")" : "geen geluid gemeten";
 // ---- in de bril
-var X = { s: null, stand: "wacht", kijk: 0, tekst: "", weg: 0, plaats: 12, waar: 0, frames: 0 };
+let maakFilmlaag = null;
+var X = { nr: 0, s: null, stand: "wacht", kijk: 0, tekst: "", weg: 0, plaats: 12, waar: 0, frames: 0 };
 const doek = document.createElement("canvas"); doek.width = 2048; doek.height = 1024; const dx = doek.getContext("2d");
 const ster = Array.from({ length: 260 }, () => [Math.random() * 2048, Math.random() * 1024, Math.random() * 2.4, Math.random()]);
 const [glas, vul] = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = 760; c.height = 640; return c; }), hx = glas.getContext("2d"), vx = vul.getContext("2d");
@@ -117,30 +133,42 @@ function hand(k) {
   const c = document.createElement("canvas"); c.width = 760; c.height = 640; const y = c.getContext("2d"); y.globalAlpha = .2; y.drawImage(vul, 0, 0); y.globalAlpha = .8; y.drawImage(glas, 0, 0); return HAND[k] = c;
 }
 function tekenBord(groot, klein, icoon) {
-  dx.globalAlpha = 1; dx.clearRect(0, 0, 2048, 1024); dx.fillStyle = X.stand === "einde" && X.echt ? "rgba(5,7,13,.72)" : "#05070d"; dx.beginPath(); dx.roundRect(4, 4, 2040, 1016, X.stand === "einde" && X.echt ? 90 : 0); dx.fill(); dx.fillStyle = "#fffaf0"; for (const [x, y, d, a] of ster) { dx.globalAlpha = a; dx.fillRect(x, y, d, d); } dx.globalAlpha = 1;
-  dx.textAlign = "center"; dx.fillStyle = "#f4efe6"; dx.font = `800 ${icoon ? 160 : 210}px system-ui,sans-serif`; dx.fillText("HULST ZWEEFT", 1024, icoon ? 200 : 420, 1900);
+  dx.globalAlpha = 1; dx.clearRect(0, 0, 2048, 1024); dx.fillStyle = X.stand === "einde" && X.echt ? "rgba(5,7,13,.78)" : "#05070d"; dx.beginPath(); dx.roundRect(4, 4, 2040, 1016, X.stand === "einde" && X.echt ? 90 : 0); dx.fill(); dx.fillStyle = "#fffaf0"; for (const [x, y, d, a] of ster) { dx.globalAlpha = a; dx.fillRect(x, y, d, d); } dx.globalAlpha = 1;
+  dx.textAlign = "center"; dx.fillStyle = "#f4efe6"; dx.font = `800 ${icoon ? 160 : 210}px system-ui,sans-serif`; const ander = X.b1 === "einde" && toegift(), k0 = ander ? 1 : X.nr; dx.fillText(TITEL[k0], 1024, icoon ? 170 : 420, 1900);
+  dx.font = `600 ${icoon ? 60 : 76}px system-ui,sans-serif`; dx.fillText("Een film van " + MAKER[k0], 1024, icoon ? 250 : 535, 1900);
+  if (ander) { dx.fillStyle = "#c9c3b8"; dx.font = "600 60px system-ui,sans-serif"; dx.fillText("Hierna: een film van een andere maker", 1024, 185, 1900); }
   if (icoon) {
-    const k = stand7(); dx.drawImage(hand(k), 624, 215);
+    dx.save(); dx.translate(143, 98); dx.scale(.86, .86); const k = stand7(); dx.drawImage(hand(k), 624, 215);
     if (k === 6) { const x = 624 + 420 - 1.9 * 100, y = 215 + 300 - 4, g = dx.createRadialGradient(x, y, 0, x, y, 95); g.addColorStop(0, "rgba(255,138,43,.95)"); g.addColorStop(.35, "rgba(255,138,43,.35)"); g.addColorStop(1, "rgba(255,138,43,0)"); dx.fillStyle = g; dx.fillRect(x - 95, y - 95, 190, 190); }
+    dx.restore();
   }
-  dx.fillStyle = "#ff8a2b"; dx.font = `700 ${icoon ? 92 : 104}px system-ui,sans-serif`; dx.fillText(groot, 1024, icoon ? 905 : 660, 1900); dx.fillStyle = "#c9c3b8"; dx.font = "56px system-ui,sans-serif"; dx.fillText(klein, 1024, icoon ? 985 : 800, 1900); X.vers = true;
+  dx.fillStyle = "#ff8a2b"; dx.font = `700 ${icoon ? 92 : 104}px system-ui,sans-serif`; dx.fillText(groot, 1024, icoon ? 905 : 710, 1900); dx.fillStyle = "#c9c3b8"; dx.font = "56px system-ui,sans-serif"; dx.fillText(klein, 1024, icoon ? 985 : 840, 1900); X.vers = true;
 }
+const toegift = () => X.nr === 0 && !!LINK[1];
 function bord(soort, n) {
   X.b1 = soort; X.b2 = n; const v = $("vanzelf").checked;
-  if (soort === "einde") tekenBord("Bedankt voor het kijken", "Je mag de bril afzetten");
-  else if (soort === "keuze") tekenBord("Was je al aan het kijken? Knijp", v ? `Dan gaat de film verder. Anders begint hij opnieuw over ${n}` : `Dan gaat de film verder. Nieuw hier? Wacht nog ${n}`, true);
-  else if (v) tekenBord("De film begint over " + n, "Of knijp met duim en wijsvinger om meteen te starten", true);
+  if (soort === "einde" && toegift()) tekenBord("Begint over " + n, "Niet kijken? Zet de bril gewoon af.");   // knijpen start meteen, maar staat niet in beeld
+  else if (soort === "einde") tekenBord("Bedankt voor het kijken", "Je mag de bril afzetten");
+  else if (soort === "laden") tekenBord("Even geduld", "");
+  else if (soort === "keuze") tekenBord("De film begint opnieuw over " + n, "Ga rustig zitten en kijk recht vooruit");   // knijpen = verder waar je was, staat niet in beeld
+  else if (v) tekenBord("De film begint over " + n, "Ga rustig zitten en kijk recht vooruit");   // knijpen start meteen, staat niet in beeld
   else tekenBord("Knijp om te starten", "Duim en wijsvinger tegen elkaar. Kijk recht vooruit.", true);
 }
 function tel(soort) {                    // aftellen op het scherm, daarna van voor af aan
   clearInterval(X.tel); let n = TEL; bord(soort, n); const v = $("vanzelf").checked; if (!v && soort !== "keuze") return;
-  X.tel = setInterval(() => { if (--n <= 0) { clearInterval(X.tel); if (v) speel(0); else wacht(); } else bord(soort, n); }, 1000);
+  X.tel = setInterval(() => { if (--n <= 0) { clearInterval(X.tel); if (v && !X.nr) speel(0); else wacht(); } else bord(soort, n); }, 1000);
 }
 function scherm(soort) {
   X.stand = soort; film.pause(); clearInterval(X.tel); X.plaats = 12; X.s.updateRenderState({ layers: (soort === "einde" || !X.zwart ? [] : [X.zwart]).concat(X.quad, X.proj || []) }); if (X.zwart) X.zwartVers = true;
-  if (soort === "einde") { film.currentTime = 0; X.waar = 0; bord(soort); } else tel(soort);
+  if (soort === "einde") { X.eindeT = performance.now(); film.currentTime = 0; X.waar = 0; if (toegift()) { let n = 15; bord(soort, n); X.tel = setInterval(() => { if (--n <= 0) tweede(); else bord(soort, n); }, 1000); } else bord(soort); } else tel(soort);
 }
-function wacht() { X.waar = 0; film.currentTime = 0; scherm("wacht"); }
+function wacht() {
+  if (X.stand === "laden") return;
+  if (X.nr) { bord("laden"); X.s.updateRenderState({ layers: [X.quad] }); laad(0).then(() => { if (X.s) wacht2(); }).catch(e => { zeg(e.message); if (X.s) X.s.end(); }); return; }   // na de tweede film terug naar de eigen film
+  wacht2();
+}
+function tweede() { if (X.stand !== "einde") return; clearInterval(X.tel); X.stand = "laden"; bord("laden"); X.s.updateRenderState({ layers: [X.quad] }); laad(1).then(() => { if (!X.s) return; if (X.weg) X.stand = "einde"; else speel(0); }).catch(() => { X.stand = "einde"; wacht(); }); }
+function wacht2() { X.waar = 0; film.currentTime = 0; scherm("wacht"); }
 function speel(vanaf) {
   if (!X.s || X.stand === "speel") return; clearInterval(X.tel); X.stand = "speel"; X.klok = 0; X.pauze = false; X.duw = performance.now() + 3000; spoor("start"); X.kijk = X.hoofd || 0; const h = X.kijk / 2;
   X.eq.transform = new XRRigidTransform({}, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
@@ -213,7 +241,7 @@ function knoppen(s, t) {
   }
   X.aWas = a;
 }
-film.addEventListener("ended", () => { if (X.s) scherm("einde"); });
+film.addEventListener("ended", () => { if (X.s && X.stand === "speel") scherm("einde"); });
 startKnop.addEventListener("click", async () => {
   startKnop.disabled = true;
   try {
@@ -228,18 +256,19 @@ startKnop.addEventListener("click", async () => {
     X.proj = null; try { if (!H.p) maakHanden(gl); X.proj = X.b.createProjectionLayer({ textureType: "texture", colorFormat: gl.RGBA8, depthFormat: gl.DEPTH_COMPONENT24 }); } catch (e) { console.warn("handen", e.message); }
     X.zwart = X.echt ? X.b.createEquirectLayer({ space: X.ruimte, viewPixelWidth: 1024, viewPixelHeight: 512, layout: "mono", radius: 0 }) : null;
     X.naad = null; try { X.naad = X.b.createEquirectLayer({ space: X.ruimte, viewPixelWidth: 64, viewPixelHeight: 256, layout: "mono", radius: 0 }); } catch (e) { console.warn("naad", e.message); }
-    X.eq = new XRMediaBinding(s).createEquirectLayer(film, { space: X.ruimte, layout: film.videoHeight >= film.videoWidth ? "stereo-top-bottom" : "mono", radius: 0 });
-    s.addEventListener("select", () => { if (X.stand === "wacht") speel(0); else if (X.stand === "keuze") speel(Math.max(0, X.waar - 2)); });
+    maakFilmlaag = () => new XRMediaBinding(s).createEquirectLayer(film, { space: X.ruimte, layout: film.videoHeight >= film.videoWidth ? "stereo-top-bottom" : "mono", radius: 0 });
+    X.nr = 0; X.eq = maakFilmlaag();
+    s.addEventListener("select", () => { if (X.stand === "wacht") speel(0); else if (X.stand === "keuze") speel(Math.max(0, X.waar - 2)); else if (X.stand === "einde" && toegift() && performance.now() - X.eindeT > 1200) tweede(); });
     s.addEventListener("squeezestart", () => { X.knijp = setTimeout(() => wacht(), 1500); }); s.addEventListener("squeezeend", () => clearTimeout(X.knijp));   // zijknop 1,5 s vasthouden = terug naar begin
     s.addEventListener("visibilitychange", () => {
       spoor("bril", s.visibilityState);
-      if (s.visibilityState !== "visible") { if (!X.weg) { X.weg = Date.now(); if (X.stand === "speel") X.waar = film.currentTime; } clearInterval(X.tel); film.pause(); return; }
-      const lang = Date.now() - X.weg; X.weg = 0; G.ctx.resume();
+      if (s.visibilityState !== "visible") { if (!X.weg) { X.weg = Date.now(); if (X.stand === "speel") X.waar = film.currentTime; } clearInterval(X.tel); if (X.stand !== "laden") film.pause(); return; }
+      const lang = Date.now() - X.weg; X.weg = 0; G.ctx.resume(); if (X.stand === "laden") return;
       if (X.stand === "speel" && lang < KORT) film.play().catch(() => {});
       else if ((X.stand === "speel" || X.stand === "keuze") && lang < LANG && X.waar > 5) scherm("keuze");
-      else if (X.stand !== "einde" || lang > 3000) wacht();
+      else if (X.stand !== "einde" || lang > 3000) wacht(); else scherm("einde");
     });
-    s.addEventListener("end", () => { film.pause(); clearInterval(X.tel); X.s = null; X.stand = "wacht"; startKnop.disabled = false; spoor("uit VR", verslag(), kwaliteit()); zeg("Laatste keer: " + verslag() + kwaliteit()); });
+    s.addEventListener("end", () => { film.pause(); clearInterval(X.tel); X.s = null; X.stand = "wacht"; startKnop.disabled = false; if (X.nr) laad(0).catch(() => {}).then(() => { X.stand = "wacht"; }); spoor("uit VR", verslag(), kwaliteit()); zeg("Laatste keer: " + verslag() + kwaliteit()); });
     wacht(); s.requestAnimationFrame(beeld);
   } catch (e) { zeg("Starten lukt niet: " + e.message); startKnop.disabled = false; if (X.s) X.s.end().catch(() => {}); }
 });
@@ -253,9 +282,9 @@ function beeld(t, f) {
       if (X.plaats > 0) { X.plaats--; X.bordHoek = X.hoofd; X.volg = false; } else { if (Math.abs(d) > .38) X.volg = true; if (Math.abs(d) < .04) X.volg = false; if (X.volg) X.bordHoek += d * .07; }
       const a = X.bordHoek, h = a / 2; X.quad.transform = new XRRigidTransform({ x: o.x - Math.sin(a) * 1.8, y: o.y, z: o.z - Math.cos(a) * 1.8 }, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) });
     }
-    if (X.stand === "speel") { draaiGeluid(q); if (X.frames++ % 20 === 0) meet(); }
+    if (X.stand === "speel") { draaiGeluid(q); if (G.soort === "stereo" || X.frames++ % 20 === 0) meet(); }
   }
-  if ((X.stand === "wacht" || X.stand === "keuze") && t - (X.laatst || 0) > 45) { X.laatst = t; const k = X.b1 + X.b2 + stand7(); if (k !== X.b3) { X.b3 = k; bord(X.b1, X.b2); } }
+  if ((X.stand === "wacht" || X.stand === "keuze" || X.stand === "einde" && toegift()) && t - (X.laatst || 0) > 45) { X.laatst = t; const k = X.b1 + X.b2 + X.nr + stand7(); if (k !== X.b3) { X.b3 = k; bord(X.b1, X.b2); } }
   if (X.zwart && X.stand !== "speel" && X.stand !== "einde" && (X.zwartVers || X.zwart.needsRedraw)) {
     if (!X.nacht) { const c = X.nacht = document.createElement("canvas"); c.width = 1024; c.height = 512; const y = c.getContext("2d"); y.fillStyle = "#020308"; y.fillRect(0, 0, 1024, 512); y.fillStyle = "#fffaf0"; for (let i = 0; i < 420; i++) { const h = Math.asin(Math.random() * 2 - 1); y.globalAlpha = Math.random() ** 2; y.fillRect(Math.random() * 1024, (.5 - h / Math.PI) * 512, 1, 1); } }
     const gl = X.gl, i = X.b.getSubImage(X.zwart, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, X.nacht); gl.bindTexture(gl.TEXTURE_2D, null); X.zwartVers = false;
