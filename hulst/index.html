@@ -27,7 +27,7 @@ label.klein{font-size:17px;padding:12px 22px}
 <p id="stand">Kies eerst de film.</p>
 <label class="kies">Kies de film<input id="bestand" type="file" accept="video/*,.mp4,.mov"></label>
 <p id="bewaard" class="keus"></p>
-<label class="kies klein">Kies ook "Het laatste vuurtje", voor na de film<input id="bestand2" type="file" accept="video/*,.mp4,.mov"></label>
+<label class="kies klein">Kies ook "Het leste vuurtje", voor na de film<input id="bestand2" type="file" accept="video/*,.mp4,.mov"></label>
 <p id="bewaard2" class="keus"></p>
 <p class="keus"><label><input type="checkbox" id="vanzelf" checked> Vanzelf starten als iemand de bril opzet</label></p>
 <p class="keus"><label><input type="checkbox" id="kamer" checked> Na de film de echte kamer tonen</label></p>
@@ -37,7 +37,7 @@ label.klein{font-size:17px;padding:12px 22px}
 "use strict";
 const $ = i => document.getElementById(i), film = $("film"), stand = $("stand"), startKnop = $("start");
 const zeg = t => { stand.textContent = t; };
-const KORT = 10000, LANG = 60000, TEL = 8;  // bril af: tot 10 s gewoon verder, tot 60 s keuze (verder of opnieuw), langer = nieuwe bezoeker
+const KORT = 10000, LANG = 60000, TEL = 15;  // bril af: tot 10 s gewoon verder, tot 60 s keuze (verder of opnieuw), langer = nieuwe bezoeker
 // ---- tijdens het testen: laat de Mac weten wat er gebeurt (op een gewoon webadres doet dit niets)
 const TEST = location.port === "8443";
 function spoor(...a) { if (!TEST) return; let b = 0; try { for (let i = 0; i < film.buffered.length; i++) if (film.buffered.end(i) > film.currentTime && film.buffered.start(i) <= film.currentTime + .1) b = film.buffered.end(i) - film.currentTime; } catch {} fetch("meld?" + encodeURIComponent([...a, "op " + film.currentTime.toFixed(1), "voorraad " + b.toFixed(1), film.paused ? "stil" : "loopt"].join(" | "))).catch(() => {}); }
@@ -69,9 +69,9 @@ async function terug() {                 // eerder bewaarde film?
   try { const m = await map(), k = await (await (await m.getFileHandle("film.klaar")).getFile()).text(), f = await (await m.getFileHandle("film.mp4")).getFile(); if (f.size && String(f.size) === k) { eigen = true; bron(URL.createObjectURL(f), "uit de bril"); bewaard.textContent = "Film zit vast in de bril."; } } catch {}
 }
 // ---- de andere film, voor na deze film (dezelfde bril kan ze allebei bewaren)
-const TIP = "Kijk ook in de andere bril: de VR-film van Abel"; const MAKER = ["Fred Raket", "Jennah Kips"]; const TITEL = ["HULST ZWEEFT", "HET LAATSTE VUURTJE"], LINK = ["", ""];
+const TIP = "Kijk ook in de andere bril: de VR-film van Abel"; const MAKER = ["Fred Raket", "Jennah Kips"]; const TITEL = ["HULST ZWEEFT", "HET LESTE VUURTJE"], LINK = ["", ""];
 $("bestand2").addEventListener("change", e => { const f = e.target.files[0]; if (f) { LINK[1] = URL.createObjectURL(f); onthoud(f, "vuurtje", $("bewaard2")); } });
-async function terug2() { try { const m = await map(), k = await (await (await m.getFileHandle("vuurtje.klaar")).getFile()).text(), f = await (await m.getFileHandle("vuurtje.mp4")).getFile(); if (f.size && String(f.size) === k) { LINK[1] = URL.createObjectURL(f); $("bewaard2").textContent = '"Het laatste vuurtje" zit ook in de bril.'; } } catch {} }
+async function terug2() { try { const m = await map(), k = await (await (await m.getFileHandle("vuurtje.klaar")).getFile()).text(), f = await (await m.getFileHandle("vuurtje.mp4")).getFile(); if (f.size && String(f.size) === k) { LINK[1] = URL.createObjectURL(f); $("bewaard2").textContent = '"Het leste vuurtje" zit ook in de bril.'; } } catch {} }
 terug2();
 async function laad(k) {                 // van film wisselen in de bril
   X.stand = "laden"; clearInterval(X.tel); film.pause(); klaar = false; X.nr = k; film.src = LINK[k]; film.load(); const t = performance.now();
@@ -226,13 +226,13 @@ function vulNaad(f, t) {
   const gl = X.gl, i = X.b.getSubImage(X.naad, f); gl.bindTexture(gl.TEXTURE_2D, i.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, rand); gl.bindTexture(gl.TEXTURE_2D, null);
 }
 const filmLagen = () => X.naad ? [X.naad, X.eq] : [X.eq];
-// ---- controller als reserve: stick links/rechts = 10 s spoelen, A of X = pauze, B of Y (1,5 s) of zijknop (1,5 s) = begin
+// ---- controller als reserve: stick links/rechts = 10 s spoelen, A of X = pauze, B of Y (kort) of zijknop (1,5 s) = begin
 const uur = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function toonTijd() { tekenBord(`${uur(film.currentTime)} van ${uur(film.duration)}`, film.paused ? "Pauze. A of X = verder" : "Stick = 10 seconden terug of vooruit"); X.klok = performance.now() + 1800; X.bordHoek = X.hoofd; X.s.updateRenderState({ layers: filmLagen().concat(X.quad) }); }
 function knoppen(s, t) {
   let stick = 0, a = false, b = false;
   for (const i of s.inputSources) if (i.gamepad) { const g = i.gamepad, v = g.axes.length > 2 ? g.axes[2] : g.axes[0] || 0; if (Math.abs(v) > Math.abs(stick)) stick = v; a = a || !!(g.buttons[4] && g.buttons[4].pressed); b = b || !!(g.buttons[5] && g.buttons[5].pressed); }
-  if (b) { X.bSinds ??= t; if (t - X.bSinds > 1500) { X.bSinds = Infinity; wacht(); return; } } else X.bSinds = undefined;
+  if (b) { X.bSinds ??= t; if (t - X.bSinds > 40) { X.bSinds = Infinity; wacht(); return; } } else X.bSinds = undefined;
   if (X.stand === "speel") {
     if (film.paused && !film.ended && !X.pauze && !X.weg && t > (X.duw || 0)) { X.duw = t + 1000; spoor("vanzelf gestopt, opnieuw starten"); film.play().catch(e => spoor("play", e.name)); }
     if (Math.abs(stick) > .7) { if (t > (X.spoel || 0)) { X.spoel = t + 600; film.currentTime = Math.max(0, Math.min(film.duration - 1, film.currentTime + (stick > 0 ? 10 : -10))); toonTijd(); } } else X.spoel = 0;
